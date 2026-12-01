@@ -1848,14 +1848,18 @@ function App() {
     }
   };
   
+  // Token del Broadcaster (eviltokkii) para EventSub / Canjes de Puntos de Canal
   const DEFAULT_TWITCH_TOKEN = 'szvw0cs042vhhkl3payr6upao6rvsx';
+  // Token de la cuenta Bot (EmiliaMaria_exe) para leer y enviar mensajes en el chat IRC
+  const DEFAULT_BOT_TOKEN = 'eqwqvqkwf6onasha2qzupnzxlardxd';
 
   const [botOauth, setBotOauth] = useState(() => {
     const saved = localStorage.getItem('twitch_bot_oauth') || '';
     const clean = saved.replace(/^oauth:/i, '').trim();
-    if (!clean || clean === 'eqwqvqkwf6onasha2qzupnzxlardxd') {
-      localStorage.setItem('twitch_bot_oauth', `oauth:${DEFAULT_TWITCH_TOKEN}`);
-      return `oauth:${DEFAULT_TWITCH_TOKEN}`;
+    // Si está vacío o tiene guardado accidentalmente un token del broadcaster (eviltokkii), usar el token de EmiliaMaria_exe
+    if (!clean || clean === DEFAULT_TWITCH_TOKEN || clean === 'x26zleknqyzh2vkbk1slzok3eq2fid') {
+      localStorage.setItem('twitch_bot_oauth', `oauth:${DEFAULT_BOT_TOKEN}`);
+      return `oauth:${DEFAULT_BOT_TOKEN}`;
     }
     return saved;
   });
@@ -2008,10 +2012,22 @@ function App() {
     }
   };
 
-  const connectTwitchBot = () => {
-    if (!botOauth || !botUsername || !botChannel) {
+  const connectTwitchBot = (forceReconnect = false) => {
+    const activeOauth = (localStorage.getItem('twitch_bot_oauth') || botOauthRef.current || botOauth || `oauth:${DEFAULT_BOT_TOKEN}`).trim();
+    const activeUsername = (localStorage.getItem('twitch_bot_username') || botUsernameRef.current || botUsername || 'EmiliaMaria_exe').trim();
+    const activeChannel = (localStorage.getItem('twitch_bot_channel') || botChannelRef.current || botChannel || 'eviltokkii').toLowerCase().replace(/^#/, '').trim();
+
+    if (!activeOauth || !activeUsername || !activeChannel) {
       return;
     }
+
+    // Sincronizar refs y estado con lo último guardado
+    if (activeOauth !== botOauth) setBotOauth(activeOauth);
+    if (activeUsername !== botUsername) setBotUsername(activeUsername);
+    if (activeChannel !== botChannel) setBotChannel(activeChannel);
+    botOauthRef.current = activeOauth;
+    botUsernameRef.current = activeUsername;
+    botChannelRef.current = activeChannel;
     
     isManuallyDisconnectedRef.current = false;
     if (reconnectTimeoutRef.current) {
@@ -2019,12 +2035,16 @@ function App() {
       reconnectTimeoutRef.current = null;
     }
     
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+    if (!forceReconnect && wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       return;
     }
     
     if (wsRef.current) {
-      try { wsRef.current.close(); } catch(e) {}
+      try {
+        wsRef.current.onclose = null;
+        wsRef.current.close();
+      } catch(e) {}
+      wsRef.current = null;
     }
     
     addBotLog("Conectando a Twitch IRC (Modo Permanente)...");
@@ -2045,13 +2065,13 @@ function App() {
       ws.onopen = () => {
         addBotLog("¡Conectado al WebSocket de Twitch!");
         
-        const formattedOauth = botOauth.startsWith('oauth:') ? botOauth : 'oauth:' + botOauth;
+        const formattedOauth = activeOauth.startsWith('oauth:') ? activeOauth : 'oauth:' + activeOauth;
         ws.send("CAP REQ :twitch.tv/tags twitch.tv/commands");
         ws.send(`PASS ${formattedOauth}`);
-        ws.send(`NICK ${(botUsername || 'EmiliaMaria_exe').toLowerCase().trim()}`);
-        ws.send(`JOIN #${botChannel.toLowerCase().trim()}`);
+        ws.send(`NICK ${activeUsername.toLowerCase().trim()}`);
+        ws.send(`JOIN #${activeChannel}`);
         setIsBotConnected(true);
-        addBotLog(`Autenticación enviada para @${botUsername} en el canal #${botChannel}`);
+        addBotLog(`Autenticación enviada para @${activeUsername} en el canal #${activeChannel}`);
 
         // Iniciar detector de canjes en vivo EventSub WebSocket
         connectTwitchEventSub();
@@ -2839,15 +2859,9 @@ function App() {
       clean = 'oauth:' + clean;
     }
     localStorage.setItem('twitch_broadcaster_oauth', clean);
-    localStorage.setItem('twitch_bot_oauth', clean);
-    setBotOauth(clean);
-    
-    if (broadcasterTokenValidation?.login) {
-      localStorage.setItem('twitch_bot_username', broadcasterTokenValidation.login);
-      setBotUsername(broadcasterTokenValidation.login);
-    }
+    // NOTA: No sobrescribir twitch_bot_oauth ni twitch_bot_username para mantener a EmiliaMaria_exe enviando los mensajes del chat
 
-    triggerToast('✅ Token guardado. Conectando detector...');
+    triggerToast('✅ Token de la streamer guardado. Conectando detector de canjes...');
     setShowTwitchTokenModal(false);
     
     // Reconectar EventSub con el nuevo token cerrando limpiamente el anterior
@@ -3108,8 +3122,8 @@ function App() {
     const botTok = (botOauthRef.current || localStorage.getItem('twitch_bot_oauth') || '').replace(/^oauth:/i, '').trim();
     const broadTok = (localStorage.getItem('twitch_broadcaster_oauth') || '').replace(/^oauth:/i, '').trim();
     
-    // Lista de tokens candidatos priorizando el token del bot, streamer y token oficial
-    const candidateTokens = [...new Set([botTok, broadTok, DEFAULT_TWITCH_TOKEN].filter(Boolean))];
+    // Lista de tokens candidatos priorizando el token del bot (EmiliaMaria_exe), y solo como fallback el del broadcaster
+    const candidateTokens = [...new Set([botTok, DEFAULT_BOT_TOKEN, broadTok, DEFAULT_TWITCH_TOKEN].filter(Boolean))];
     if (candidateTokens.length === 0) return false;
 
     const currentChannel = (botChannelRef.current || localStorage.getItem('twitch_bot_channel') || 'eviltokkii').toLowerCase().replace(/^#/, '').trim();

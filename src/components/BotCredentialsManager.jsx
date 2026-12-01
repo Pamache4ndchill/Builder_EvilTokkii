@@ -24,7 +24,8 @@ const TWITCH_COLORS = [
 
 const DEFAULT_CHANNEL = 'eviltokkii';
 const DEFAULT_USERNAME = 'EmiliaMaria_exe';
-const DEFAULT_OAUTH = '';
+const DEFAULT_BOT_OAUTH = 'oauth:eqwqvqkwf6onasha2qzupnzxlardxd';
+const STREAMER_ONLY_TOKENS = ['szvw0cs042vhhkl3payr6upao6rvsx', 'x26zleknqyzh2vkbk1slzok3eq2fid'];
 
 export default function BotCredentialsManager({ 
     supabase, 
@@ -45,8 +46,9 @@ export default function BotCredentialsManager({
     const [botOauth, setBotOauth] = useState(() => {
         const saved = localStorage.getItem('twitch_bot_oauth') || '';
         const clean = saved.replace(/^oauth:/i, '').trim();
-        if (!clean || clean === 'eqwqvqkwf6onasha2qzupnzxlardxd') {
-            return 'oauth:x26zleknqyzh2vkbk1slzok3eq2fid';
+        if (!clean || STREAMER_ONLY_TOKENS.includes(clean)) {
+            localStorage.setItem('twitch_bot_oauth', DEFAULT_BOT_OAUTH);
+            return DEFAULT_BOT_OAUTH;
         }
         return saved;
     });
@@ -118,7 +120,13 @@ export default function BotCredentialsManager({
                 if (!error && data && data.value) {
                     if (data.value.botChannel) setBotChannel(data.value.botChannel);
                     if (data.value.botUsername) setBotUsername(data.value.botUsername);
-                    if (data.value.botOauth) setBotOauth(data.value.botOauth);
+                    if (data.value.botOauth) {
+                        const cleanRemote = data.value.botOauth.replace(/^oauth:/i, '').trim();
+                        // Evitar que un token de la streamer guardado previamente sobrescriba la cuenta bot EmiliaMaria_exe
+                        if (!STREAMER_ONLY_TOKENS.includes(cleanRemote)) {
+                            setBotOauth(data.value.botOauth);
+                        }
+                    }
                 }
             } catch (e) {
                 // Table might not exist yet
@@ -146,11 +154,6 @@ export default function BotCredentialsManager({
         localStorage.setItem('twitch_bot_username', cleanUser);
         localStorage.setItem('twitch_bot_oauth', cleanOauth);
 
-        // Si el token tiene permiso de canjes o pertenece al canal, guardarlo también para EventSub
-        if (tokenValidation && (tokenValidation.hasRedemptions || (tokenValidation.login || '').toLowerCase() === cleanChannel)) {
-            localStorage.setItem('twitch_broadcaster_oauth', cleanOauth);
-        }
-
         if (supabase) {
             try {
                 await supabase.from('app_settings').upsert({
@@ -170,12 +173,12 @@ export default function BotCredentialsManager({
         setIsSaving(false);
         triggerToast('✅ ¡Credenciales del Bot guardadas con éxito!');
 
-        // Guardar estado activo si guardan credenciales y reconectar
+        // Guardar estado activo si guardan credenciales y forzar reconexión con la cuenta del bot
         localStorage.setItem('twitch_bot_enabled', 'true');
         if (connectTwitchBot) {
             setTimeout(() => {
-                connectTwitchBot();
-            }, 300);
+                connectTwitchBot(true);
+            }, 250);
         }
         if (connectTwitchEventSub) {
             setTimeout(() => {
@@ -387,32 +390,32 @@ export default function BotCredentialsManager({
                                 {/* Scopes validation badges */}
                                 {tokenValidation && tokenValidation.valid && (
                                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
+                                        <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '12px', background: !tokenValidation.isBroadcaster ? 'rgba(145, 70, 255, 0.18)' : 'rgba(245, 158, 11, 0.18)', color: !tokenValidation.isBroadcaster ? '#c084fc' : '#f59e0b', border: !tokenValidation.isBroadcaster ? '1px solid rgba(145, 70, 255, 0.4)' : '1px solid rgba(245, 158, 11, 0.4)', fontWeight: 700 }}>
+                                            🤖 Cuenta del Token: @{tokenValidation.login}
+                                        </span>
                                         <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '12px', background: tokenValidation.hasChat ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)', color: tokenValidation.hasChat ? '#22c55e' : '#ef4444', border: tokenValidation.hasChat ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid rgba(239, 68, 68, 0.3)' }}>
                                             {tokenValidation.hasChat ? '💬 Chat: OK' : '💬 Falta chat:read/edit'}
                                         </span>
                                         <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '12px', background: tokenValidation.hasAnnounce ? 'rgba(34, 197, 94, 0.15)' : 'rgba(245, 158, 11, 0.15)', color: tokenValidation.hasAnnounce ? '#22c55e' : '#f59e0b', border: tokenValidation.hasAnnounce ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid rgba(245, 158, 11, 0.3)' }}>
                                             {tokenValidation.hasAnnounce ? '📢 Anuncios /announce: OK' : '📢 Sin permisos /announce'}
                                         </span>
-                                        <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '12px', background: tokenValidation.hasRedemptions ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)', color: tokenValidation.hasRedemptions ? '#22c55e' : '#ef4444', border: tokenValidation.hasRedemptions ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid rgba(239, 68, 68, 0.3)' }}>
-                                            {tokenValidation.hasRedemptions ? '🎁 Canjes (Pack x1/x2): OK' : '🎁 Falta channel:read:redemptions'}
-                                        </span>
                                     </div>
                                 )}
 
-                                {tokenValidation && tokenValidation.valid && !tokenValidation.hasRedemptions && (
-                                    <div style={{ marginTop: '6px', fontSize: '0.72rem', color: '#f59e0b', background: 'rgba(245, 158, 11, 0.08)', padding: '6px 10px', borderRadius: '6px', border: '1px solid rgba(245, 158, 11, 0.2)' }}>
-                                        ⚠️ Tu token actual no incluye <strong>channel:read:redemptions</strong>. Pulsa el enlace superior para generar un token con todos los permisos marcados y recibir los canjes en tiempo real.
+                                {tokenValidation && tokenValidation.valid && tokenValidation.isBroadcaster && (
+                                    <div style={{ marginTop: '6px', fontSize: '0.72rem', color: '#f59e0b', background: 'rgba(245, 158, 11, 0.08)', padding: '6px 10px', borderRadius: '6px', border: '1px solid rgba(245, 158, 11, 0.25)' }}>
+                                        ⚠️ Este token pertenece a la streamer (<strong>@{tokenValidation.login}</strong>), por lo que los mensajes en el chat saldrán como ella y no como <strong>@{botUsername || 'EmiliaMaria_exe'}</strong>. Genera el token iniciando sesión en Twitch con la cuenta del Bot.
                                     </div>
                                 )}
 
                                 {tokenValidation && tokenValidation.valid && !tokenValidation.isBroadcaster && (
-                                    <div style={{ marginTop: '6px', fontSize: '0.72rem', color: '#f59e0b', background: 'rgba(245, 158, 11, 0.08)', padding: '6px 10px', borderRadius: '6px', border: '1px solid rgba(245, 158, 11, 0.2)' }}>
-                                        ℹ️ Este token pertenece a la cuenta de bot <strong>@{tokenValidation.login}</strong>. Para chat y anuncios funciona perfecto. Para que el detector lea los canjes de puntos de canal (GoodTokkii Pack X1/X3), Twitch exige que el token haya sido generado desde la cuenta propietaria del canal (<strong>@{botChannel || 'eviltokkii'}</strong>). Puedes vincularlo directamente desde la casilla <em>Inscripciones por Canje de Twitch</em>.
+                                    <div style={{ marginTop: '6px', fontSize: '0.72rem', color: '#34d399', background: 'rgba(16, 185, 129, 0.08)', padding: '6px 10px', borderRadius: '6px', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
+                                        ✅ Los mensajes y anuncios del chat saldrán correctamente como <strong>@{tokenValidation.login}</strong>. Los canjes de puntos de canal de <strong>@{botChannel || 'eviltokkii'}</strong> se gestionan de forma independiente con el token de la streamer.
                                     </div>
                                 )}
 
                                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                                    Inicia sesión en twitchtokengenerator.com con la cuenta de <strong>{botUsername || 'EmiliaMaria_exe'}</strong> (o la cuenta del canal) para obtener este código.
+                                    Inicia sesión en twitchtokengenerator.com con la cuenta del bot <strong>{botUsername || 'EmiliaMaria_exe'}</strong> para obtener este código.
                                 </span>
                             </div>
 
