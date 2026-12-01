@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Globe, Tv, Bot, Plus, Sparkles, Award, Image as ImageIcon, Type, Trash2, Send, LayoutTemplate, Newspaper, FilePlus, ChevronLeft, Bold, Italic, Underline, List, ListOrdered, RemoveFormatting, Calendar, Users, Gift, Cake, Key, Crown, ShieldCheck, CheckCircle2, Save, Lock, AlertCircle, LogOut, Copy, ChevronDown, ChevronUp, Gamepad2, MessageSquare, Play, Square, Settings, Wifi, WifiOff, Pause, SkipForward, Trophy, HelpCircle, Disc, Layers, Volume2, VolumeX, Mic, UserCheck, UserX, ExternalLink, RefreshCw, X, Loader2, Upload, Skull } from 'lucide-react';
+import { Globe, Tv, Bot, Plus, Sparkles, Award, Image as ImageIcon, Type, Trash2, Send, LayoutTemplate, Newspaper, FilePlus, ChevronLeft, Bold, Italic, Underline, List, ListOrdered, RemoveFormatting, Calendar, Users, Gift, Cake, Key, Crown, ShieldCheck, CheckCircle2, Save, Lock, AlertCircle, LogOut, Copy, ChevronDown, ChevronUp, Gamepad2, MessageSquare, Play, Square, Settings, Wifi, WifiOff, Pause, SkipForward, Trophy, HelpCircle, Disc, Layers, Volume2, VolumeX, Mic, UserCheck, UserX, ExternalLink, RefreshCw, X, Loader2, Upload, Skull, Eye, EyeOff } from 'lucide-react';
 import { createClient } from '@supabase/supabase-js';
 import { deliverPackForRedemption, getLocalStatusMap, setLocalClaimStatus } from './services/tcgBridgeService';
 import Ruleta, { RuletaSidebar, RuletaWheel } from './components/Ruleta';
@@ -1872,23 +1872,31 @@ function App() {
   const [botLogs, setBotLogs] = useState([]);
   const [scheduledMessages, setScheduledMessages] = useState(() => {
     const defaultMsgs = [
-      { id: '1', text: "🌟 ¡Recuerda seguir el canal y activar las notificaciones para estar al día de todos los directos!", intervalMinutes: 10, minChatMessages: 10, active: true },
-      { id: '2', text: "/announce 🌐 ¡Visita nuestra web oficial con minijuegos y sorteos diarios: https://tokkii.online!", intervalMinutes: 15, minChatMessages: 15, active: true }
+      { id: '1', text: "🌟 ¡Recuerda seguir el canal y activar las notificaciones para estar al día de todos los directos!", intervalMinutes: 10, minChatMessages: 10, active: false },
+      { id: '2', text: "/announce 🌐 ¡Visita nuestra web oficial con minijuegos y sorteos diarios: https://tokkii.online!", intervalMinutes: 15, minChatMessages: 15, active: false }
     ];
     try {
+      const pauseMigrationDone = localStorage.getItem('twitch_scheduled_default_paused_v1') === 'true';
+      const applyPauseMigration = (list) => {
+        if (pauseMigrationDone) return list;
+        localStorage.setItem('twitch_scheduled_default_paused_v1', 'true');
+        return list.map(m => (String(m.id) === '1' || String(m.id) === '2') ? { ...m, active: false } : m);
+      };
+
       const savedV3 = localStorage.getItem('twitch_scheduled_messages_v3');
       if (savedV3) {
         const parsed = JSON.parse(savedV3);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) return applyPauseMigration(parsed);
       }
       const savedV2 = localStorage.getItem('twitch_scheduled_messages_v2');
       if (savedV2) {
         const parsed = JSON.parse(savedV2);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) return applyPauseMigration(parsed);
       }
     } catch (e) {
       console.error("Error reading scheduled messages:", e);
     }
+    localStorage.setItem('twitch_scheduled_default_paused_v1', 'true');
     return defaultMsgs;
   });
   const [newScheduledMessage, setNewScheduledMessage] = useState('');
@@ -3117,13 +3125,13 @@ function App() {
     }
   };
 
-  // Twitch Helix Official Announcement Sender Dinámico
+  // Twitch Helix Official Announcement Sender Dinámico (EXCLUSIVO para la cuenta Bot EmiliaMaria_exe)
   const sendTwitchAnnouncement = async (messageText, preferredColor = 'primary') => {
     const botTok = (botOauthRef.current || localStorage.getItem('twitch_bot_oauth') || '').replace(/^oauth:/i, '').trim();
-    const broadTok = (localStorage.getItem('twitch_broadcaster_oauth') || '').replace(/^oauth:/i, '').trim();
-    
-    // Lista de tokens candidatos priorizando el token del bot (EmiliaMaria_exe), y solo como fallback el del broadcaster
-    const candidateTokens = [...new Set([botTok, DEFAULT_BOT_TOKEN, broadTok, DEFAULT_TWITCH_TOKEN].filter(Boolean))];
+    const cleanBotTok = (botTok === DEFAULT_TWITCH_TOKEN || botTok === 'x26zleknqyzh2vkbk1slzok3eq2fid') ? '' : botTok;
+
+    // Usar ÚNICAMENTE el token del bot (EmiliaMaria_exe). Nunca usar el token de la streamer (EvilTokkii) para chat/anuncios.
+    const candidateTokens = [...new Set([cleanBotTok, DEFAULT_BOT_TOKEN].filter(Boolean))];
     if (candidateTokens.length === 0) return false;
 
     const currentChannel = (botChannelRef.current || localStorage.getItem('twitch_bot_channel') || 'eviltokkii').toLowerCase().replace(/^#/, '').trim();
@@ -3656,6 +3664,8 @@ function App() {
   const [manualUsername, setManualUsername] = useState('');
   const [isSubmittingManualRedemption, setIsSubmittingManualRedemption] = useState(false);
   const [showTwitchTokenModal, setShowTwitchTokenModal] = useState(false);
+  const [twitchViewTab, setTwitchViewTab] = useState('canjes'); // 'canjes' | 'credenciales'
+  const [showBroadcasterToken, setShowBroadcasterToken] = useState(false);
   const [broadcasterTokenInput, setBroadcasterTokenInput] = useState(() => {
     const saved = localStorage.getItem('twitch_broadcaster_oauth') || localStorage.getItem('twitch_bot_oauth') || '';
     const clean = saved.replace(/^oauth:/i, '').trim();
@@ -5442,7 +5452,7 @@ function App() {
                     if (view === 'create') {
                       setNewsData({ title: '', subtitle: '', header_image_url: '', content: [] });
                     } else if (view === 'view_scheduled_messages') {
-                      setEditingMsg({ id: 'new', text: '', intervalMs: 300000, active: true, minChatMessages: 20 });
+                      setEditingMsg({ id: 'new', text: '', intervalMs: 300000, active: false, minChatMessages: 20 });
                       setEditingMsgText('');
                       setEditingMsgInterval(5);
                       setEditingMsgMinChat(20);
@@ -5681,20 +5691,6 @@ function App() {
                 <div className="dashboard-card-info">
                   <h3 style={{ color: 'var(--text-main)' }}>Comandos del Chat</h3>
                   <p>Crea comandos personalizados y plantillas interactivas (ej: versus/peleas) para el chat.</p>
-                </div>
-              </div>
-
-              {/* Credenciales Bot */}
-              <div 
-                className="dashboard-card theme-green" 
-                onClick={() => restrictedNavigate('view_bot_credentials', 'bot_credentials')}
-              >
-                <div className="icon-bg" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#10B981' }}>
-                  <Key size={26} color="#10B981" />
-                </div>
-                <div className="dashboard-card-info">
-                  <h3 style={{ color: 'var(--text-main)' }}>Credenciales Bot</h3>
-                  <p>Configura de forma centralizada la cuenta de Twitch secundaria (EmiliaMaria_exe), token y color.</p>
                 </div>
               </div>
 
@@ -6189,15 +6185,15 @@ function App() {
                   type="button"
                   className="btn-add"
                   onClick={() => {
-                    const current = localStorage.getItem('twitch_broadcaster_oauth') || localStorage.getItem('twitch_bot_oauth') || '';
+                    const current = localStorage.getItem('twitch_broadcaster_oauth') || `oauth:${DEFAULT_TWITCH_TOKEN}`;
                     setBroadcasterTokenInput(current);
                     validateBroadcasterToken(current);
-                    setShowTwitchTokenModal(true);
+                    setTwitchViewTab('credenciales');
                   }}
                   style={{ padding: '8px 14px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px', border: '1px solid rgba(168, 85, 247, 0.4)', color: '#C084FC', background: 'rgba(168, 85, 247, 0.1)' }}
                   title="Configurar Token con permiso channel:read:redemptions de @eviltokkii"
                 >
-                  <Key size={15} /> Vincular Token Streamer
+                  <Key size={15} /> Credenciales @eviltokkii
                 </button>
 
                 <button
@@ -6232,6 +6228,69 @@ function App() {
               </div>
             </div>
 
+            {/* Selector de Pestañas: Canjes e Inscripciones vs Credenciales de EvilTokkii */}
+            <div style={{
+              display: 'flex',
+              gap: '10px',
+              background: 'rgba(15, 23, 42, 0.65)',
+              padding: '6px',
+              borderRadius: '14px',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              width: 'fit-content',
+              marginBottom: '18px',
+              flexWrap: 'wrap'
+            }}>
+              <button
+                type="button"
+                onClick={() => setTwitchViewTab('canjes')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '10px 18px',
+                  borderRadius: '10px',
+                  border: twitchViewTab === 'canjes' ? '1px solid rgba(168, 85, 247, 0.5)' : '1px solid transparent',
+                  background: twitchViewTab === 'canjes' ? 'linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(124, 58, 237, 0.18))' : 'transparent',
+                  color: twitchViewTab === 'canjes' ? '#fff' : 'var(--text-muted)',
+                  fontWeight: 700,
+                  fontSize: '0.88rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s'
+                }}
+              >
+                <Gift size={16} color={twitchViewTab === 'canjes' ? '#c084fc' : 'currentColor'} />
+                Inscripciones y Canjes
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const current = localStorage.getItem('twitch_broadcaster_oauth') || `oauth:${DEFAULT_TWITCH_TOKEN}`;
+                  setBroadcasterTokenInput(current);
+                  validateBroadcasterToken(current);
+                  setTwitchViewTab('credenciales');
+                }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '10px 18px',
+                  borderRadius: '10px',
+                  border: twitchViewTab === 'credenciales' ? '1px solid rgba(236, 72, 153, 0.5)' : '1px solid transparent',
+                  background: twitchViewTab === 'credenciales' ? 'linear-gradient(135deg, rgba(236, 72, 153, 0.22), rgba(145, 70, 255, 0.18))' : 'transparent',
+                  color: twitchViewTab === 'credenciales' ? '#fff' : 'var(--text-muted)',
+                  fontWeight: 700,
+                  fontSize: '0.88rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s'
+                }}
+              >
+                <Key size={16} color={twitchViewTab === 'credenciales' ? '#f472b6' : 'currentColor'} />
+                Credenciales de EvilTokkii (Canjes / EventSub)
+              </button>
+            </div>
+
+            {twitchViewTab === 'canjes' ? (
+            <>
             {/* Sub-header info banner if scope is missing or not connected */}
             {eventSubStatus !== 'connected' && (
               <div className="card animate-slide-down" style={{ background: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.3)', padding: '14px 20px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
@@ -6244,14 +6303,14 @@ function App() {
                 <button
                   type="button"
                   onClick={() => {
-                    const current = localStorage.getItem('twitch_broadcaster_oauth') || localStorage.getItem('twitch_bot_oauth') || '';
+                    const current = localStorage.getItem('twitch_broadcaster_oauth') || `oauth:${DEFAULT_TWITCH_TOKEN}`;
                     setBroadcasterTokenInput(current);
                     validateBroadcasterToken(current);
-                    setShowTwitchTokenModal(true);
+                    setTwitchViewTab('credenciales');
                   }}
                   style={{ color: '#fff', background: '#9146FF', padding: '8px 16px', borderRadius: '8px', fontSize: '0.82rem', fontWeight: 700, border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
-                  <Key size={14} /> Vincular Token de @eviltokkii
+                  <Key size={14} /> Configurar Credenciales de @eviltokkii
                 </button>
               </div>
             )}
@@ -6915,6 +6974,182 @@ function App() {
                   );
               })()}
             </div>
+            </>
+            ) : (
+              /* PESTAÑA 2: CREDENCIALES DE EVILTOKKII (EXCLUSIVO PARA CANJES / EVENTSUB) */
+              <div className="card animate-slide-down" style={{ padding: '28px', maxWidth: '820px', margin: '0 auto', border: '1px solid rgba(236, 72, 153, 0.35)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', borderBottom: '1px solid var(--border)', paddingBottom: '18px', marginBottom: '22px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                    <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: 'linear-gradient(135deg, #EC4899, #9146FF)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', boxShadow: '0 6px 18px rgba(236, 72, 153, 0.3)' }}>
+                      <Key size={24} />
+                    </div>
+                    <div>
+                      <h2 style={{ margin: 0, fontSize: '1.35rem', color: 'var(--text-main)', fontWeight: 800 }}>
+                        Credenciales de la Streamer (@eviltokkii)
+                      </h2>
+                      <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                        Token exclusivo para leer <strong>Canjes de Puntos de Canal, Bits y Suscripciones</strong> vía EventSub.
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => connectTwitchEventSub()}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '8px 14px',
+                      borderRadius: '10px',
+                      background: 'rgba(145, 70, 255, 0.15)',
+                      border: '1px solid rgba(145, 70, 255, 0.4)',
+                      color: '#c084fc',
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <RefreshCw size={14} /> Reconectar EventSub
+                  </button>
+                </div>
+
+                {/* Aviso de separación de cuentas */}
+                <div style={{ background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '12px', padding: '14px 16px', marginBottom: '20px', fontSize: '0.84rem', color: '#e2e8f0', lineHeight: 1.55 }}>
+                  <strong style={{ color: '#34d399', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                    <ShieldCheck size={16} /> Cuentas Separadas de Forma Segura:
+                  </strong>
+                  Este token pertenece exclusivamente a <strong>@eviltokkii</strong> y <strong>NO envía mensajes ni anuncios al chat</strong> (eso lo gestiona la cuenta bot <strong>@EmiliaMaria_exe</strong> en la casilla de <em>Mensajes Programados</em>). Así evitamos que la cuenta de la streamer spamee el chat.
+                </div>
+
+                {/* Paso 1: Generar Token */}
+                <div style={{ marginBottom: '20px' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-main)', display: 'block', marginBottom: '8px' }}>
+                    Paso 1: Genera o renueva el Token iniciando sesión como @eviltokkii
+                  </label>
+                  <a
+                    href="https://twitchtokengenerator.com/?scope=channel:read:redemptions+bits:read+channel:read:subscriptions"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      background: 'linear-gradient(135deg, #EC4899, #9146FF)',
+                      color: '#fff',
+                      padding: '10px 18px',
+                      borderRadius: '10px',
+                      fontWeight: 700,
+                      fontSize: '0.86rem',
+                      textDecoration: 'none',
+                      boxShadow: '0 4px 14px rgba(145, 70, 255, 0.3)'
+                    }}
+                  >
+                    <ExternalLink size={16} /> Abrir TwitchTokenGenerator para @eviltokkii
+                  </a>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginTop: '6px' }}>
+                    Permisos solicitados: <code>channel:read:redemptions</code>, <code>bits:read</code> y <code>channel:read:subscriptions</code>.
+                  </span>
+                </div>
+
+                {/* Paso 2: Input de Token */}
+                <div style={{ marginBottom: '20px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                    <label style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-main)', margin: 0 }}>
+                      Token OAuth de @eviltokkii (Canjes y EventSub):
+                    </label>
+                    {broadcasterTokenInput && (
+                      <button
+                        type="button"
+                        onClick={() => validateBroadcasterToken(broadcasterTokenInput)}
+                        style={{ background: 'none', border: 'none', color: '#C084FC', fontSize: '0.78rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}
+                      >
+                        <RefreshCw size={12} className={isTestingToken ? 'animate-spin' : ''} /> {isTestingToken ? 'Comprobando...' : 'Verificar Token'}
+                      </button>
+                    )}
+                  </div>
+                  <div style={{ position: 'relative' }}>
+                    <input
+                      type={showBroadcasterToken ? 'text' : 'password'}
+                      className="form-control"
+                      placeholder="oauth:xxxxxxxxxxxxxxxxxxxx"
+                      value={broadcasterTokenInput}
+                      onChange={(e) => {
+                        const val = e.target.value.trim();
+                        setBroadcasterTokenInput(val);
+                        validateBroadcasterToken(val);
+                      }}
+                      style={{ fontFamily: 'monospace', fontSize: '0.88rem', paddingRight: '42px' }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowBroadcasterToken(!showBroadcasterToken)}
+                      style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}
+                      title={showBroadcasterToken ? 'Ocultar token' : 'Mostrar token'}
+                    >
+                      {showBroadcasterToken ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Diagnóstico del Token de EvilTokkii */}
+                {broadcasterTokenValidation && (
+                  <div style={{ background: 'rgba(15, 23, 42, 0.7)', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px', marginBottom: '22px' }}>
+                    <div style={{ fontSize: '0.86rem', fontWeight: 700, marginBottom: '10px', color: 'var(--text-main)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span>Diagnóstico del Token de la Streamer:</span>
+                      <span style={{ color: broadcasterTokenValidation.valid ? '#22c55e' : '#ef4444' }}>
+                        {broadcasterTokenValidation.valid ? '✅ Token Válido' : '❌ Token Inválido o Expirado'}
+                      </span>
+                    </div>
+
+                    {broadcasterTokenValidation.valid && (
+                      <div style={{ display: 'grid', gap: '8px', fontSize: '0.82rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <span style={{ color: 'var(--text-muted)' }}>Cuenta autorizada:</span>
+                          <strong style={{ color: broadcasterTokenValidation.isBroadcaster ? '#22c55e' : '#f59e0b' }}>
+                            @{broadcasterTokenValidation.login} {broadcasterTokenValidation.isBroadcaster ? '(Streamer Propietaria ✅)' : '(No es @eviltokkii ⚠️)'}
+                          </strong>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <span style={{ color: 'var(--text-muted)' }}>Canjes de Puntos (channel:read:redemptions):</span>
+                          <strong style={{ color: broadcasterTokenValidation.hasRedemptions ? '#22c55e' : '#ef4444' }}>
+                            {broadcasterTokenValidation.hasRedemptions ? '✅ Activo' : '❌ Falta permiso'}
+                          </strong>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <span style={{ color: 'var(--text-muted)' }}>Bits y Suscripciones:</span>
+                          <strong style={{ color: (broadcasterTokenValidation.scopes?.includes('bits:read') && broadcasterTokenValidation.scopes?.includes('channel:read:subscriptions')) ? '#22c55e' : '#f59e0b' }}>
+                            {(broadcasterTokenValidation.scopes?.includes('bits:read') && broadcasterTokenValidation.scopes?.includes('channel:read:subscriptions')) ? '✅ Activos' : '⚠️ Parcial'}
+                          </strong>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  className="btn-submit"
+                  onClick={handleSaveBroadcasterToken}
+                  style={{
+                    width: '100%',
+                    padding: '12px 20px',
+                    borderRadius: '10px',
+                    background: 'linear-gradient(135deg, #EC4899, #9146FF)',
+                    color: '#fff',
+                    fontWeight: 800,
+                    fontSize: '0.92rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <Save size={18} /> Guardar Credenciales de @eviltokkii y Reconectar Canjes
+                </button>
+              </div>
+            )}
 
             {/* Modal para añadir reclamo manual o de prueba */}
             {showAddRedemptionModal && (
@@ -7819,6 +8054,8 @@ function App() {
               setBotLogs={setBotLogs}
               messages={scheduledMessages}
               setMessages={setScheduledMessages}
+              eventSubStatus={eventSubStatus}
+              connectTwitchEventSub={connectTwitchEventSub}
             />
           </div>
         ) : view === 'view_ruleta_sangrienta' ? (

@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Play, Square, Send, Smile, Megaphone, Plus, Trash2, Edit3, Settings, 
+import { Play, Square, Send, Smile, Megaphone, Plus, Trash2, Edit3, Settings, Key, Bot,
     Wifi, WifiOff, MessageSquare, Clock, CheckCircle2, 
     AlertCircle, Sparkles, RefreshCw, ChevronDown, ChevronUp, Terminal, ShieldCheck, ToggleRight, ToggleLeft } from 'lucide-react';
+import BotCredentialsManager from './BotCredentialsManager';
 
 const TWITCH_CLIENT_ID = 'crp2lmk3jqaqxwymxixn38nf3xxn2b';
 const DEFAULT_CHANNEL = 'eviltokkii';
 const DEFAULT_USERNAME = 'EmiliaMaria_exe';
+const DEFAULT_BOT_OAUTH = 'oauth:eqwqvqkwf6onasha2qzupnzxlardxd';
+const STREAMER_ONLY_TOKENS = ['szvw0cs042vhhkl3payr6upao6rvsx', 'x26zleknqyzh2vkbk1slzok3eq2fid'];
 
 
 const EMOJI_CATEGORIES = {
@@ -186,8 +189,13 @@ export default function ScheduledMessagesManager({
     botLogs: propBotLogs, 
     setBotLogs: propSetBotLogs,
     messages: propMessages,
-    setMessages: propSetMessages
+    setMessages: propSetMessages,
+    eventSubStatus,
+    connectTwitchEventSub
 }) {
+    // Pestaña activa: 'messages' (Mensajes Programados) | 'credentials' (Credenciales del Bot EmiliaMaria_exe)
+    const [activeTab, setActiveTab] = useState('messages');
+
     // Configuración del bot
     const [botChannel, setBotChannel] = useState(() => localStorage.getItem('twitch_bot_channel') || DEFAULT_CHANNEL);
     const [botUsername, setBotUsername] = useState(() => {
@@ -196,8 +204,9 @@ export default function ScheduledMessagesManager({
     const [botOauth, setBotOauth] = useState(() => {
         const saved = localStorage.getItem('twitch_bot_oauth') || '';
         const clean = saved.replace(/^oauth:/i, '').trim();
-        if (!clean || clean === 'eqwqvqkwf6onasha2qzupnzxlardxd') {
-            return 'oauth:x26zleknqyzh2vkbk1slzok3eq2fid';
+        if (!clean || STREAMER_ONLY_TOKENS.includes(clean)) {
+            localStorage.setItem('twitch_bot_oauth', DEFAULT_BOT_OAUTH);
+            return DEFAULT_BOT_OAUTH;
         }
         return saved;
     });
@@ -218,8 +227,8 @@ export default function ScheduledMessagesManager({
     const [chatActivityCount, setChatActivityCount] = useState(0);
 
     const DEFAULT_MSGS = [
-        { id: '1', text: "🌟 ¡Recuerda seguir el canal y activar las notificaciones para estar al día de todos los directos!", intervalMinutes: 10, minChatMessages: 10, active: true },
-        { id: '2', text: "/announce 🌐 ¡Visita nuestra web oficial con minijuegos y sorteos diarios: https://tokkii.online!", intervalMinutes: 15, minChatMessages: 15, active: true }
+        { id: '1', text: "🌟 ¡Recuerda seguir el canal y activar las notificaciones para estar al día de todos los directos!", intervalMinutes: 10, minChatMessages: 10, active: false },
+        { id: '2', text: "/announce 🌐 ¡Visita nuestra web oficial con minijuegos y sorteos diarios: https://tokkii.online!", intervalMinutes: 15, minChatMessages: 15, active: false }
     ];
 
     const [localMessages, setLocalMessages] = useState(() => {
@@ -515,11 +524,11 @@ export default function ScheduledMessagesManager({
                     text: cleanText,
                     intervalMinutes: intervalMins,
                     minChatMessages: minChats,
-                    active: true
+                    active: false
                 };
                 updatedList = [...messages, newRecord];
                 setMessages(updatedList);
-                triggerToast('✅ Nuevo mensaje programado creado');
+                triggerToast('✅ Nuevo mensaje programado creado (inicia pausado)');
 
                 if (supabase) {
                     try {
@@ -528,7 +537,7 @@ export default function ScheduledMessagesManager({
                             text: cleanText,
                             interval_minutes: intervalMins,
                             min_chat_messages: minChats,
-                            active: true,
+                            active: false,
                             created_at: new Date().toISOString(),
                             updated_at: new Date().toISOString()
                         });
@@ -610,7 +619,63 @@ export default function ScheduledMessagesManager({
                 </div>
             </div>
 
-            {/* Grid Principal: Mensajes Programados a la Izquierda y Consola a la Derecha */}
+            {/* Selector de Pestañas: Mensajes Programados vs Credenciales del Bot EmiliaMaria_exe */}
+            <div style={{
+                display: 'flex',
+                gap: '10px',
+                background: 'rgba(15, 23, 42, 0.65)',
+                padding: '6px',
+                borderRadius: '14px',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                width: 'fit-content',
+                flexWrap: 'wrap'
+            }}>
+                <button
+                    type="button"
+                    onClick={() => setActiveTab('messages')}
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        padding: '10px 18px',
+                        borderRadius: '10px',
+                        border: activeTab === 'messages' ? '1px solid rgba(145, 70, 255, 0.5)' : '1px solid transparent',
+                        background: activeTab === 'messages' ? 'linear-gradient(135deg, rgba(145, 70, 255, 0.25), rgba(119, 44, 232, 0.18))' : 'transparent',
+                        color: activeTab === 'messages' ? '#fff' : 'var(--text-muted)',
+                        fontWeight: 700,
+                        fontSize: '0.88rem',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s'
+                    }}
+                >
+                    <MessageSquare size={16} color={activeTab === 'messages' ? '#c084fc' : 'currentColor'} />
+                    Mensajes Programados
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setActiveTab('credentials')}
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        padding: '10px 18px',
+                        borderRadius: '10px',
+                        border: activeTab === 'credentials' ? '1px solid rgba(16, 185, 129, 0.5)' : '1px solid transparent',
+                        background: activeTab === 'credentials' ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.15))' : 'transparent',
+                        color: activeTab === 'credentials' ? '#fff' : 'var(--text-muted)',
+                        fontWeight: 700,
+                        fontSize: '0.88rem',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s'
+                    }}
+                >
+                    <Key size={16} color={activeTab === 'credentials' ? '#34d399' : 'currentColor'} />
+                    Credenciales Bot (EmiliaMaria_exe)
+                </button>
+            </div>
+
+            {activeTab === 'messages' ? (
+            /* Grid Principal: Mensajes Programados a la Izquierda y Consola a la Derecha */
             <div style={{ display: 'grid', gridTemplateColumns: '1.15fr 0.85fr', gap: '24px', alignItems: 'start' }}>
                 
                 {/* Columna Izquierda: Mensajes Programados */}
@@ -641,7 +706,7 @@ export default function ScheduledMessagesManager({
                                     borderRadius: '8px'
                                 }}
                                 onClick={() => {
-                                    setEditingMsg({ id: 'new', text: '', intervalMinutes: 10, minChatMessages: 10, active: true });
+                                    setEditingMsg({ id: 'new', text: '', intervalMinutes: 10, minChatMessages: 10, active: false });
                                     setIsModalOpen(true);
                                 }}
                             >
@@ -1050,11 +1115,32 @@ export default function ScheduledMessagesManager({
                             <ShieldCheck size={16} color="#9146FF" />
                             <span>Canal: <strong>#{botChannel}</strong> • Bot: <strong style={{ color: '#9146FF' }}>@{botUsername}</strong></span>
                         </div>
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab('credentials')}
+                            style={{ background: 'rgba(145, 70, 255, 0.15)', border: '1px solid rgba(145, 70, 255, 0.3)', color: '#c084fc', borderRadius: '8px', padding: '5px 10px', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
+                        >
+                            <Key size={13} /> Configurar Bot
+                        </button>
                     </div>
 
                 </div>
 
             </div>
+            ) : (
+                <BotCredentialsManager
+                    supabase={supabase}
+                    triggerToast={triggerToast}
+                    isBotConnected={isBotConnected}
+                    connectTwitchBot={connectTwitchBot}
+                    disconnectTwitchBot={disconnectTwitchBot}
+                    enviarMensajeTwitch={enviarMensajeTwitch}
+                    botLogs={botLogs}
+                    setBotLogs={setBotLogs}
+                    eventSubStatus={eventSubStatus}
+                    connectTwitchEventSub={connectTwitchEventSub}
+                />
+            )}
 
             {/* Modal Personalizado para Confirmar Eliminación */}
             {deleteConfirmId && (
