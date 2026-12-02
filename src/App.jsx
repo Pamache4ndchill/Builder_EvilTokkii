@@ -2028,6 +2028,11 @@ function App() {
   };
 
   const connectTwitchBot = async (forceReconnect = false) => {
+    // Nunca conectar el bot de chat IRC cuando el Builder se abre como Overlay dentro de OBS
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('overlay')) {
+      return;
+    }
+
     let activeOauth = (localStorage.getItem('twitch_bot_oauth') || botOauthRef.current || botOauth || `oauth:${DEFAULT_BOT_TOKEN}`).trim();
     let activeUsername = (localStorage.getItem('twitch_bot_username') || botUsernameRef.current || botUsername || 'EmiliaMaria_exe').trim();
     const activeChannel = (localStorage.getItem('twitch_bot_channel') || botChannelRef.current || botChannel || 'eviltokkii').toLowerCase().replace(/^#/, '').trim();
@@ -3269,6 +3274,7 @@ function App() {
       intervalsRef.current = [];
     }
 
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('overlay')) return;
     if (!isBotConnected) return;
 
     const masterTimer = setInterval(() => {
@@ -3851,8 +3857,11 @@ function App() {
     triggerToast("🗑️ Lista de participantes limpiada.");
   };
 
-  // Auto-conectar el bot de Twitch y detector EventSub al iniciar
+  // Auto-conectar el bot de Twitch y detector EventSub al iniciar (deshabilitado en modo Overlay de OBS)
   useEffect(() => {
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('overlay')) {
+      return;
+    }
     if (!localStorage.getItem('twitch_bot_username')) localStorage.setItem('twitch_bot_username', 'EmiliaMaria_exe');
     if (!localStorage.getItem('twitch_bot_channel')) localStorage.setItem('twitch_bot_channel', 'eviltokkii');
     if (localStorage.getItem('twitch_bot_enabled') === null) {
@@ -3882,6 +3891,9 @@ function App() {
 
   // Conectar EventSub en tiempo real de forma autónoma al iniciar la aplicación si hay credenciales
   useEffect(() => {
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('overlay')) {
+      return;
+    }
     const broadcasterToken = (localStorage.getItem('twitch_broadcaster_oauth') || '').replace(/^oauth:/i, '').trim();
     const botToken = (localStorage.getItem('twitch_bot_oauth') || '').replace(/^oauth:/i, '').trim();
     if (broadcasterToken || botToken || DEFAULT_TWITCH_TOKEN) {
