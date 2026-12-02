@@ -8,7 +8,11 @@ const TWITCH_CLIENT_ID = 'crp2lmk3jqaqxwymxixn38nf3xxn2b';
 const DEFAULT_CHANNEL = 'eviltokkii';
 const DEFAULT_USERNAME = 'EmiliaMaria_exe';
 const DEFAULT_BOT_OAUTH = 'oauth:eqwqvqkwf6onasha2qzupnzxlardxd';
-const STREAMER_ONLY_TOKENS = ['szvw0cs042vhhkl3payr6upao6rvsx', 'x26zleknqyzh2vkbk1slzok3eq2fid'];
+const STREAMER_ONLY_TOKENS = [
+    'szvw0cs042vhhkl3payr6upao6rvsx',
+    'x26zleknqyzh2vkbk1slzok3eq2fid',
+    'mktgmpojizkoqyzcvaz90m287hjlui'
+];
 
 
 const EMOJI_CATEGORIES = {
@@ -226,17 +230,14 @@ export default function ScheduledMessagesManager({
     const setBotLogs = propSetBotLogs !== undefined ? propSetBotLogs : setLocalLogs;
     const [chatActivityCount, setChatActivityCount] = useState(0);
 
-    const DEFAULT_MSGS = [
-        { id: '1', text: "🌟 ¡Recuerda seguir el canal y activar las notificaciones para estar al día de todos los directos!", intervalMinutes: 10, minChatMessages: 10, active: false },
-        { id: '2', text: "/announce 🌐 ¡Visita nuestra web oficial con minijuegos y sorteos diarios: https://tokkii.online!", intervalMinutes: 15, minChatMessages: 15, active: false }
-    ];
+    const DEFAULT_MSGS = [];
 
     const [localMessages, setLocalMessages] = useState(() => {
         try {
             const saved = localStorage.getItem('twitch_scheduled_messages_v3');
             if (saved) {
                 const parsed = JSON.parse(saved);
-                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                if (Array.isArray(parsed)) return parsed;
             }
         } catch (e) {}
         return DEFAULT_MSGS;
@@ -342,78 +343,16 @@ export default function ScheduledMessagesManager({
     const [showTokenModal, setShowTokenModal] = useState(false);
     const [tokenInput, setTokenInput] = useState('');
 
-    // Conectar automáticamente a Twitch
+    // Delegar conexión siempre al controlador global en App.jsx (evita WebSockets duplicados y aplica blindaje anti-streamer)
     const handleConnectBot = async () => {
         if (isConnecting) return;
-
-        let activeToken = botOauth;
-        if (!activeToken) {
-            setShowTokenModal(true);
-            return;
-        }
-
         setIsConnecting(true);
-
-        if (wsRef.current) {
-            try { wsRef.current.close(); } catch (e) {}
-        }
-
-        addLog('info', `Iniciando conexión a Twitch IRC WebSocket (#${botChannel.toLowerCase()})...`);
-
         try {
-            const ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443");
-            wsRef.current = ws;
-
-            ws.onopen = () => {
-                addLog('info', 'Conexión WebSocket establecida. Autenticando con Twitch...');
-                const tokenFormatted = activeToken.startsWith('oauth:') ? activeToken : `oauth:${activeToken}`;
-                ws.send(`PASS ${tokenFormatted}`);
-                ws.send(`NICK ${botUsername.toLowerCase()}`);
-                ws.send(`JOIN #${botChannel.toLowerCase()}`);
-                setIsBotConnected(true);
-                setIsConnecting(false);
-                addLog('success', `¡Bot conectado con éxito a #${botChannel.toLowerCase()}!`);
-                triggerToast(`🟢 Bot conectado al canal #${botChannel}`);
-            };
-
-            ws.onmessage = (event) => {
-                const raw = event.data || '';
-
-                if (raw.startsWith("PING")) {
-                    ws.send("PONG :tmi.twitch.tv");
-                    return;
-                }
-
-                if (raw.includes("PRIVMSG")) {
-                    const match = raw.match(/:([^!]+)![^@]+@[^\s]+\s+PRIVMSG\s+#[^\s]+\s+:(.*)/);
-                    if (match) {
-                        const user = match[1];
-                        const text = match[2];
-                        chatCounterRef.current += 1;
-                        setChatActivityCount(c => c + 1);
-                        addLog('chat', `${user}: ${text}`);
-                    }
-                } else if (raw.includes("366")) {
-                    addLog('success', `Canal #${botChannel} sincronizado y listo para enviar mensajes.`);
-                } else if (raw.includes("NOTICE") || raw.includes("login failed")) {
-                    addLog('error', `Aviso de Twitch: ${raw.trim()}`);
-                }
-            };
-
-            ws.onclose = () => {
-                setIsBotConnected(false);
-                setIsConnecting(false);
-                addLog('warn', 'Conexión con Twitch IRC cerrada.');
-            };
-
-            ws.onerror = (err) => {
-                setIsBotConnected(false);
-                setIsConnecting(false);
-                addLog('error', 'Error en la conexión con Twitch.');
-            };
-        } catch (err) {
+            if (connectTwitchBot) {
+                await connectTwitchBot(true);
+            }
+        } finally {
             setIsConnecting(false);
-            addLog('error', `Fallo al inicializar: ${err.message}`);
         }
     };
 

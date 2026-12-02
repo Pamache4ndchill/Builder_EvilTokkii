@@ -25,7 +25,11 @@ const TWITCH_COLORS = [
 const DEFAULT_CHANNEL = 'eviltokkii';
 const DEFAULT_USERNAME = 'EmiliaMaria_exe';
 const DEFAULT_BOT_OAUTH = 'oauth:eqwqvqkwf6onasha2qzupnzxlardxd';
-const STREAMER_ONLY_TOKENS = ['szvw0cs042vhhkl3payr6upao6rvsx', 'x26zleknqyzh2vkbk1slzok3eq2fid'];
+const STREAMER_ONLY_TOKENS = [
+    'szvw0cs042vhhkl3payr6upao6rvsx',
+    'x26zleknqyzh2vkbk1slzok3eq2fid',
+    'mktgmpojizkoqyzcvaz90m287hjlui'
+];
 
 export default function BotCredentialsManager({ 
     supabase, 
@@ -146,6 +150,13 @@ export default function BotCredentialsManager({
 
         if (!cleanChannel || !cleanUser || !cleanOauth) {
             triggerToast('⚠️ Por favor completa todos los campos (Canal, Usuario y Token)');
+            return;
+        }
+
+        // Blindaje: impedir guardar un token de la streamer (@eviltokkii) como token del bot de chat
+        const rawTok = cleanOauth.replace(/^oauth:/i, '').trim();
+        if (STREAMER_ONLY_TOKENS.includes(rawTok) || (tokenValidation && tokenValidation.valid && tokenValidation.isBroadcaster)) {
+            triggerToast('🛡️ Bloqueado: ese token pertenece a @eviltokkii (la streamer). Ponlo en Inscripciones por Canje → Credenciales de EvilTokkii, aquí solo va el token del Bot (@EmiliaMaria_exe).');
             return;
         }
 

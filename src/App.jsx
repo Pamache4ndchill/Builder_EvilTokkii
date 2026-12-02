@@ -1852,12 +1852,17 @@ function App() {
   const DEFAULT_TWITCH_TOKEN = 'szvw0cs042vhhkl3payr6upao6rvsx';
   // Token de la cuenta Bot (EmiliaMaria_exe) para leer y enviar mensajes en el chat IRC
   const DEFAULT_BOT_TOKEN = 'eqwqvqkwf6onasha2qzupnzxlardxd';
+  const STREAMER_ONLY_TOKENS = [
+    DEFAULT_TWITCH_TOKEN,
+    'x26zleknqyzh2vkbk1slzok3eq2fid',
+    'mktgmpojizkoqyzcvaz90m287hjlui'
+  ];
 
   const [botOauth, setBotOauth] = useState(() => {
     const saved = localStorage.getItem('twitch_bot_oauth') || '';
     const clean = saved.replace(/^oauth:/i, '').trim();
     // Si está vacío o tiene guardado accidentalmente un token del broadcaster (eviltokkii), usar el token de EmiliaMaria_exe
-    if (!clean || clean === DEFAULT_TWITCH_TOKEN || clean === 'x26zleknqyzh2vkbk1slzok3eq2fid') {
+    if (!clean || STREAMER_ONLY_TOKENS.includes(clean)) {
       localStorage.setItem('twitch_bot_oauth', `oauth:${DEFAULT_BOT_TOKEN}`);
       return `oauth:${DEFAULT_BOT_TOKEN}`;
     }
@@ -1871,33 +1876,35 @@ function App() {
   const [isBotConnected, setIsBotConnected] = useState(false);
   const [botLogs, setBotLogs] = useState([]);
   const [scheduledMessages, setScheduledMessages] = useState(() => {
-    const defaultMsgs = [
-      { id: '1', text: "🌟 ¡Recuerda seguir el canal y activar las notificaciones para estar al día de todos los directos!", intervalMinutes: 10, minChatMessages: 10, active: false },
-      { id: '2', text: "/announce 🌐 ¡Visita nuestra web oficial con minijuegos y sorteos diarios: https://tokkii.online!", intervalMinutes: 15, minChatMessages: 15, active: false }
-    ];
+    const isLegacyDefaultText = (txt = '') => {
+      const lower = String(txt).toLowerCase();
+      return lower.includes('recuerda seguir el canal y activar las notificaciones') ||
+             lower.includes('visita nuestra web oficial con minijuegos y sorteos diarios');
+    };
+
     try {
-      const pauseMigrationDone = localStorage.getItem('twitch_scheduled_default_paused_v1') === 'true';
-      const applyPauseMigration = (list) => {
-        if (pauseMigrationDone) return list;
-        localStorage.setItem('twitch_scheduled_default_paused_v1', 'true');
-        return list.map(m => (String(m.id) === '1' || String(m.id) === '2') ? { ...m, active: false } : m);
+      const cleanMigrationDone = localStorage.getItem('twitch_scheduled_clean_defaults_v2') === 'true';
+      const applyCleanMigration = (list) => {
+        if (cleanMigrationDone) return list;
+        localStorage.setItem('twitch_scheduled_clean_defaults_v2', 'true');
+        return list.map(m => (String(m.id) === '1' || String(m.id) === '2' || isLegacyDefaultText(m.text)) ? { ...m, active: false } : m);
       };
 
       const savedV3 = localStorage.getItem('twitch_scheduled_messages_v3');
       if (savedV3) {
         const parsed = JSON.parse(savedV3);
-        if (Array.isArray(parsed) && parsed.length > 0) return applyPauseMigration(parsed);
+        if (Array.isArray(parsed)) return applyCleanMigration(parsed);
       }
       const savedV2 = localStorage.getItem('twitch_scheduled_messages_v2');
       if (savedV2) {
         const parsed = JSON.parse(savedV2);
-        if (Array.isArray(parsed) && parsed.length > 0) return applyPauseMigration(parsed);
+        if (Array.isArray(parsed)) return applyCleanMigration(parsed);
       }
     } catch (e) {
       console.error("Error reading scheduled messages:", e);
     }
-    localStorage.setItem('twitch_scheduled_default_paused_v1', 'true');
-    return defaultMsgs;
+    localStorage.setItem('twitch_scheduled_clean_defaults_v2', 'true');
+    return [];
   });
   const [newScheduledMessage, setNewScheduledMessage] = useState('');
   const [newScheduledInterval, setNewScheduledInterval] = useState(5); // default 5 minutes
@@ -2020,13 +2027,33 @@ function App() {
     }
   };
 
-  const connectTwitchBot = (forceReconnect = false) => {
-    const activeOauth = (localStorage.getItem('twitch_bot_oauth') || botOauthRef.current || botOauth || `oauth:${DEFAULT_BOT_TOKEN}`).trim();
-    const activeUsername = (localStorage.getItem('twitch_bot_username') || botUsernameRef.current || botUsername || 'EmiliaMaria_exe').trim();
+  const connectTwitchBot = async (forceReconnect = false) => {
+    let activeOauth = (localStorage.getItem('twitch_bot_oauth') || botOauthRef.current || botOauth || `oauth:${DEFAULT_BOT_TOKEN}`).trim();
+    let activeUsername = (localStorage.getItem('twitch_bot_username') || botUsernameRef.current || botUsername || 'EmiliaMaria_exe').trim();
     const activeChannel = (localStorage.getItem('twitch_bot_channel') || botChannelRef.current || botChannel || 'eviltokkii').toLowerCase().replace(/^#/, '').trim();
 
     if (!activeOauth || !activeUsername || !activeChannel) {
       return;
+    }
+
+    // Blindaje dinámico: validar con Twitch API que el token del bot NO pertenezca al canal de la streamer (eviltokkii)
+    const rawCandidate = activeOauth.replace(/^oauth:/i, '').trim();
+    if (STREAMER_ONLY_TOKENS.includes(rawCandidate)) {
+      activeOauth = `oauth:${DEFAULT_BOT_TOKEN}`;
+      activeUsername = 'EmiliaMaria_exe';
+      localStorage.setItem('twitch_bot_oauth', activeOauth);
+      localStorage.setItem('twitch_bot_username', activeUsername);
+    } else {
+      try {
+        const tokenInfo = await getTwitchTokenInfo(rawCandidate);
+        if (tokenInfo && tokenInfo.login && tokenInfo.login.toLowerCase() === activeChannel) {
+          addBotLog(`🛡️ Bloqueado token de la streamer (@${tokenInfo.login}) en chat IRC. Usando automáticamente @EmiliaMaria_exe.`);
+          activeOauth = `oauth:${DEFAULT_BOT_TOKEN}`;
+          activeUsername = 'EmiliaMaria_exe';
+          localStorage.setItem('twitch_bot_oauth', activeOauth);
+          localStorage.setItem('twitch_bot_username', activeUsername);
+        }
+      } catch (e) {}
     }
 
     // Sincronizar refs y estado con lo último guardado
@@ -3128,7 +3155,7 @@ function App() {
   // Twitch Helix Official Announcement Sender Dinámico (EXCLUSIVO para la cuenta Bot EmiliaMaria_exe)
   const sendTwitchAnnouncement = async (messageText, preferredColor = 'primary') => {
     const botTok = (botOauthRef.current || localStorage.getItem('twitch_bot_oauth') || '').replace(/^oauth:/i, '').trim();
-    const cleanBotTok = (botTok === DEFAULT_TWITCH_TOKEN || botTok === 'x26zleknqyzh2vkbk1slzok3eq2fid') ? '' : botTok;
+    const cleanBotTok = STREAMER_ONLY_TOKENS.includes(botTok) ? '' : botTok;
 
     // Usar ÚNICAMENTE el token del bot (EmiliaMaria_exe). Nunca usar el token de la streamer (EvilTokkii) para chat/anuncios.
     const candidateTokens = [...new Set([cleanBotTok, DEFAULT_BOT_TOKEN].filter(Boolean))];
@@ -3142,6 +3169,12 @@ function App() {
       try {
         const tokenInfo = await getTwitchTokenInfo(token);
         if (!tokenInfo || !tokenInfo.user_id) continue;
+
+        // Blindaje absoluto: jamás enviar un /announce si el token pertenece a la streamer del canal (eviltokkii)
+        if ((tokenInfo.login || '').toLowerCase() === currentChannel) {
+          addBotLog(`🛡️ Anuncio bloqueado para token de @${tokenInfo.login} (solo permitido para el bot @EmiliaMaria_exe).`);
+          continue;
+        }
 
         const scopes = tokenInfo.scopes || [];
         const hasAnnounceScope = scopes.includes('moderator:manage:announcements');
