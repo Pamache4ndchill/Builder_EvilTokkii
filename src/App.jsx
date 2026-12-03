@@ -1848,12 +1848,13 @@ function App() {
     }
   };
   
-  // Token del Broadcaster (eviltokkii) para EventSub / Canjes de Puntos de Canal
-  const DEFAULT_TWITCH_TOKEN = 'szvw0cs042vhhkl3payr6upao6rvsx';
+  // Token del Broadcaster (eviltokkii) EXCLUSIVO para EventSub / Canjes, Bits y Subs (sin permisos de chat)
+  const DEFAULT_TWITCH_TOKEN = '8gfaz3ijec9mi6gpqvocthhr30gmp2';
   // Token de la cuenta Bot (EmiliaMaria_exe) para leer y enviar mensajes en el chat IRC
   const DEFAULT_BOT_TOKEN = 'eqwqvqkwf6onasha2qzupnzxlardxd';
   const STREAMER_ONLY_TOKENS = [
     DEFAULT_TWITCH_TOKEN,
+    'szvw0cs042vhhkl3payr6upao6rvsx',
     'x26zleknqyzh2vkbk1slzok3eq2fid',
     'mktgmpojizkoqyzcvaz90m287hjlui'
   ];
@@ -2408,7 +2409,12 @@ function App() {
       DEFAULT_TWITCH_TOKEN
     ).replace(/^oauth:/i, '').trim();
 
-    const oldTokensList = ['eqwqvqkwf6onasha2qzupnzxlardxd', 'x26zleknqyzh2vkbk1slzok3eq2fid', 'mktgmpojizkoqyzcvaz90m287hjlui'];
+    const oldTokensList = [
+      'eqwqvqkwf6onasha2qzupnzxlardxd',
+      'szvw0cs042vhhkl3payr6upao6rvsx',
+      'x26zleknqyzh2vkbk1slzok3eq2fid',
+      'mktgmpojizkoqyzcvaz90m287hjlui'
+    ];
     if (!broadcasterToken || oldTokensList.includes(broadcasterToken)) {
       broadcasterToken = DEFAULT_TWITCH_TOKEN;
       localStorage.setItem('twitch_broadcaster_oauth', `oauth:${DEFAULT_TWITCH_TOKEN}`);
@@ -3706,9 +3712,15 @@ function App() {
   const [twitchViewTab, setTwitchViewTab] = useState('canjes'); // 'canjes' | 'credenciales'
   const [showBroadcasterToken, setShowBroadcasterToken] = useState(false);
   const [broadcasterTokenInput, setBroadcasterTokenInput] = useState(() => {
-    const saved = localStorage.getItem('twitch_broadcaster_oauth') || localStorage.getItem('twitch_bot_oauth') || '';
+    const saved = localStorage.getItem('twitch_broadcaster_oauth') || '';
     const clean = saved.replace(/^oauth:/i, '').trim();
-    if (!clean || clean === 'eqwqvqkwf6onasha2qzupnzxlardxd') {
+    const revokedOrBotTokens = [
+      'eqwqvqkwf6onasha2qzupnzxlardxd',
+      'szvw0cs042vhhkl3payr6upao6rvsx',
+      'x26zleknqyzh2vkbk1slzok3eq2fid',
+      'mktgmpojizkoqyzcvaz90m287hjlui'
+    ];
+    if (!clean || revokedOrBotTokens.includes(clean)) {
       localStorage.setItem('twitch_broadcaster_oauth', `oauth:${DEFAULT_TWITCH_TOKEN}`);
       return DEFAULT_TWITCH_TOKEN;
     }

@@ -26,6 +26,7 @@ const DEFAULT_CHANNEL = 'eviltokkii';
 const DEFAULT_USERNAME = 'EmiliaMaria_exe';
 const DEFAULT_BOT_OAUTH = 'oauth:eqwqvqkwf6onasha2qzupnzxlardxd';
 const STREAMER_ONLY_TOKENS = [
+    '8gfaz3ijec9mi6gpqvocthhr30gmp2',
     'szvw0cs042vhhkl3payr6upao6rvsx',
     'x26zleknqyzh2vkbk1slzok3eq2fid',
     'mktgmpojizkoqyzcvaz90m287hjlui'
