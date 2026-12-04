@@ -1,7 +1,12 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Globe, Tv, Bot, Plus, Sparkles, Award, Image as ImageIcon, Type, Trash2, Send, LayoutTemplate, Newspaper, FilePlus, ChevronLeft, Bold, Italic, Underline, List, ListOrdered, RemoveFormatting, Calendar, Users, Gift, Cake, Key, Crown, ShieldCheck, CheckCircle2, Save, Lock, AlertCircle, LogOut, Copy, ChevronDown, ChevronUp, Gamepad2, MessageSquare, Play, Square, Settings, Wifi, WifiOff, Pause, SkipForward, Trophy, HelpCircle, Disc, Layers, Volume2, VolumeX, Mic, UserCheck, UserX, ExternalLink, RefreshCw, X, Loader2, Upload, Skull, Eye, EyeOff } from 'lucide-react';
+import { Globe, Tv, Bot, Plus, Sparkles, Award, Image as ImageIcon, Type, Trash2, Send, LayoutTemplate, Newspaper, FilePlus, ChevronLeft, Bold, Italic, Underline, List, ListOrdered, RemoveFormatting, Calendar, Users, Gift, Cake, Key, Crown, ShieldCheck, CheckCircle2, Save, Lock, AlertCircle, LogOut, Copy, ChevronDown, ChevronUp, Gamepad2, MessageSquare, Play, Square, Settings, Wifi, WifiOff, Pause, SkipForward, Trophy, HelpCircle, Disc, Layers, Volume2, VolumeX, Mic, UserCheck, UserX, ExternalLink, RefreshCw, X, Loader2, Upload, Skull, Eye, EyeOff, BarChart3 } from 'lucide-react';
 import { createClient } from '@supabase/supabase-js';
 import { deliverPackForRedemption, getLocalStatusMap, setLocalClaimStatus } from './services/tcgBridgeService';
+import {
+  parseTwitchIrcMessageForAnalytics,
+  checkTwitchStreamLive,
+  syncStreamAnalyticsBatch
+} from './services/streamAnalyticsService';
 import Ruleta, { RuletaSidebar, RuletaWheel } from './components/Ruleta';
 import TwitchGiveaway, { TwitchGiveawaySidebar, TwitchGiveawayMain } from './components/TwitchGiveaway';
 import TierlistsManager from './components/TierlistsManager';
@@ -13,6 +18,7 @@ import ChatCommandsManager from './components/ChatCommandsManager';
 import RuletaSangrientaManager, { RuletaSangrientaOBSOverlay } from './components/RuletaSangrienta';
 import UserPermissionsManager from './components/UserPermissionsManager';
 import PendingAuthorizationsManager from './components/PendingAuthorizationsManager';
+import StreamAnalyticsManager from './components/StreamAnalyticsManager';
 
 import md5 from 'blueimp-md5';
 import { DOWNLOADED_PERKS } from './data/DbdPerksDownloaded';
@@ -711,6 +717,8 @@ function App() {
           return sessionPermissions.access_ruleta_sangrienta !== undefined ? !!sessionPermissions.access_ruleta_sangrienta : true;
         case 'tierlists':
           return sessionPermissions.access_tierlists !== undefined ? !!sessionPermissions.access_tierlists : true;
+        case 'stream_analytics':
+          return isBroadcasterOrPamache || !!(sessionPermissions.access_twitch || sessionPermissions.access_scheduled_messages || sessionPermissions.access_song_request);
         case 'admin':
           return isBroadcasterOrPamache || !!(
             sessionPermissions.access_participations ||
@@ -1921,6 +1929,46 @@ function App() {
   const intervalsRef = useRef([]);
   const userMessagesCountRef = useRef(0);
   const detectedBirthdayUsersRef = useRef(new Set());
+
+  // Estado y refs para Analytics Semanal del Stream (detecta stream online/offline y cuenta actividad por rol)
+  const [liveStreamStatus, setLiveStreamStatus] = useState({ isLive: false });
+  const [liveSessionStats, setLiveSessionStats] = useState({ messagesThisStream: 0 });
+  const activeLiveStreamRef = useRef(null);
+  const analyticsUserCountsRef = useRef(new Map());
+  const analyticsDirtyUsersRef = useRef(new Set());
+
+  const flushLiveAnalyticsToSupabase = useCallback(async (forceAll = false) => {
+    const sess = activeLiveStreamRef.current;
+    if (!sess || !sess.streamId) return;
+
+    const dirtyNames = forceAll
+      ? Array.from(analyticsUserCountsRef.current.keys())
+      : Array.from(analyticsDirtyUsersRef.current);
+
+    const dirtyUsersArray = dirtyNames
+      .map(uname => analyticsUserCountsRef.current.get(uname))
+      .filter(Boolean);
+
+    const res = await syncStreamAnalyticsBatch(sess, dirtyUsersArray);
+    if (res.ok) {
+      analyticsDirtyUsersRef.current.clear();
+    }
+  }, []);
+
+  const resetLocalAnalytics = useCallback(() => {
+    analyticsUserCountsRef.current = new Map();
+    analyticsDirtyUsersRef.current = new Set();
+    if (activeLiveStreamRef.current) {
+      activeLiveStreamRef.current = {
+        ...activeLiveStreamRef.current,
+        totalMessages: 0,
+        viewerSamples: 1,
+        viewerSum: activeLiveStreamRef.current.viewerCount || 0,
+        peakViewers: activeLiveStreamRef.current.viewerCount || 0
+      };
+    }
+    setLiveSessionStats({ messagesThisStream: 0 });
+  }, []);
   const scheduledTimestampsRef = useRef({});
   const scheduledChatCountsRef = useRef({});
   const lastBdaySentTimestampRef = useRef(0);
@@ -2153,6 +2201,29 @@ function App() {
             addBotLog(`Chat - ${user}: ${text}`);
             if (user.toLowerCase() !== botUsername.toLowerCase()) {
               userMessagesCountRef.current += 1;
+            }
+
+            // Captura de actividad del chat para Analytics Semanal (solo mientras @eviltokkii está EN VIVO)
+            if (activeLiveStreamRef.current && activeLiveStreamRef.current.isLive) {
+              try {
+                const parsedUser = parseTwitchIrcMessageForAnalytics(rawMessage);
+                if (parsedUser) {
+                  const prev = analyticsUserCountsRef.current.get(parsedUser.username);
+                  const nextCount = (prev?.messageCount || 0) + 1;
+                  analyticsUserCountsRef.current.set(parsedUser.username, {
+                    username: parsedUser.username,
+                    displayName: parsedUser.displayName || prev?.displayName || parsedUser.username,
+                    role: parsedUser.role === 'mod'
+                      ? 'mod'
+                      : (parsedUser.role === 'vip' && prev?.role !== 'mod' ? 'vip' : (prev?.role || parsedUser.role)),
+                    isSub: !!(parsedUser.isSub || prev?.isSub),
+                    messageCount: nextCount
+                  });
+                  analyticsDirtyUsersRef.current.add(parsedUser.username);
+                  activeLiveStreamRef.current.totalMessages = (activeLiveStreamRef.current.totalMessages || 0) + 1;
+                  setLiveSessionStats({ messagesThisStream: activeLiveStreamRef.current.totalMessages });
+                }
+              } catch (e) {}
             }
 
             // Birthday Viewer Chat Presence Detector
@@ -3912,6 +3983,75 @@ function App() {
       connectTwitchEventSub();
     }
   }, []);
+
+  // Monitor de Stream EN VIVO / OFFLINE + sincronización por lotes para Analytics Semanal (deshabilitado en Overlays de OBS)
+  useEffect(() => {
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('overlay')) {
+      return;
+    }
+
+    const pollLiveStatus = async () => {
+      const channel = (botChannelRef.current || localStorage.getItem('twitch_bot_channel') || 'eviltokkii').toLowerCase().replace(/^#/, '').trim();
+      const token = (localStorage.getItem('twitch_broadcaster_oauth') || DEFAULT_TWITCH_TOKEN || DEFAULT_BOT_TOKEN).replace(/^oauth:/i, '').trim();
+      const liveInfo = await checkTwitchStreamLive(channel, token);
+      if (!liveInfo) return;
+
+      if (liveInfo.isLive) {
+        const prev = activeLiveStreamRef.current;
+        if (!prev || prev.streamId !== liveInfo.streamId) {
+          // Nuevo stream detectado
+          analyticsUserCountsRef.current = new Map();
+          analyticsDirtyUsersRef.current = new Set();
+          activeLiveStreamRef.current = {
+            isLive: true,
+            streamId: liveInfo.streamId,
+            title: liveInfo.title,
+            gameName: liveInfo.gameName,
+            startedAt: liveInfo.startedAt,
+            viewerCount: liveInfo.viewerCount,
+            peakViewers: liveInfo.viewerCount,
+            viewerSamples: 1,
+            viewerSum: liveInfo.viewerCount,
+            totalMessages: 0,
+            endedAt: null
+          };
+          setLiveSessionStats({ messagesThisStream: 0 });
+          addBotLog(`🔴 [Analytics] Stream EN VIVO detectado: "${liveInfo.title}" (${liveInfo.gameName})`);
+          await flushLiveAnalyticsToSupabase(true);
+        } else {
+          // Actualizar métricas del stream activo
+          prev.title = liveInfo.title;
+          prev.gameName = liveInfo.gameName;
+          prev.viewerCount = liveInfo.viewerCount;
+          prev.peakViewers = Math.max(prev.peakViewers || 0, liveInfo.viewerCount);
+          prev.viewerSamples = (prev.viewerSamples || 0) + 1;
+          prev.viewerSum = (prev.viewerSum || 0) + liveInfo.viewerCount;
+        }
+        setLiveStreamStatus({ ...activeLiveStreamRef.current });
+      } else {
+        if (activeLiveStreamRef.current && activeLiveStreamRef.current.isLive) {
+          activeLiveStreamRef.current.endedAt = new Date().toISOString();
+          await flushLiveAnalyticsToSupabase(true);
+          addBotLog('⚫ [Analytics] Stream finalizado. Datos sincronizados a Supabase Analytics.');
+          activeLiveStreamRef.current = null;
+        }
+        setLiveStreamStatus({ isLive: false });
+      }
+    };
+
+    pollLiveStatus();
+    const statusInterval = setInterval(pollLiveStatus, 60000);
+    const syncInterval = setInterval(() => {
+      if (activeLiveStreamRef.current?.isLive && analyticsDirtyUsersRef.current.size > 0) {
+        flushLiveAnalyticsToSupabase(false);
+      }
+    }, 45000);
+
+    return () => {
+      clearInterval(statusInterval);
+      clearInterval(syncInterval);
+    };
+  }, [flushLiveAnalyticsToSupabase]);
 
   // Al abrir la vista de canjes, verificar conexión y sincronizar de Twitch de inmediato
   useEffect(() => {
@@ -5891,6 +6031,21 @@ function App() {
                 <div className="dashboard-card-info">
                   <h3 style={{ color: 'var(--text-main)' }}>Song Request</h3>
                   <p>Gestiona la cola de canciones pedidas por el chat y visualiza el reproductor.</p>
+                </div>
+              </div>
+
+              <div 
+                className={`dashboard-card theme-cyan ${!hasAccess('stream_analytics') ? 'restricted' : ''}`} 
+                onClick={() => restrictedNavigate('view_stream_analytics', 'stream_analytics')}
+              >
+                <div className="icon-bg" style={{ background: hasAccess('stream_analytics') ? 'rgba(168, 85, 247, 0.16)' : 'rgba(15, 23, 42, 0.5)', color: '#C084FC' }}>
+                  <BarChart3 size={26} color="#C084FC" />
+                </div>
+                <div className="dashboard-card-info">
+                  <h3 style={{ color: 'var(--text-main)' }}>
+                    Analytics Semanal {liveStreamStatus?.isLive && <span style={{ fontSize: '0.7rem', color: '#F87171', marginLeft: '6px' }}>● EN VIVO</span>}
+                  </h3>
+                  <p>Detecta streams en vivo, mide Mods/VIPs/Viewers más activos y envía el ranking semanal a Discord.</p>
                 </div>
               </div>
 
@@ -8830,6 +8985,21 @@ function App() {
               triggerToast={triggerToast} 
               enviarMensajeTwitch={enviarMensajeTwitch}
               isBotConnected={isBotConnected}
+            />
+          </div>
+        ) : view === 'view_stream_analytics' ? (
+          <div className="builder-view" style={{ maxWidth: '1400px', width: '95%', margin: '0 auto' }}>
+            <div className="builder-header animate-slide-down">
+              <button className="btn-back" onClick={() => setView('home')}>
+                <ChevronLeft size={18} /> Volver
+              </button>
+            </div>
+            <StreamAnalyticsManager
+              triggerToast={triggerToast}
+              liveStreamStatus={liveStreamStatus}
+              liveSessionStats={liveSessionStats}
+              onForceSyncAnalytics={() => flushLiveAnalyticsToSupabase(true)}
+              onResetLocalAnalytics={resetLocalAnalytics}
             />
           </div>
         ) : view === 'view_song_request' ? (
