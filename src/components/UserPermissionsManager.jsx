@@ -7,20 +7,24 @@ import {
 
 const PERMISSION_COLUMNS = [
     { key: 'approved', label: 'Acceso al Builder', desc: 'Permite iniciar sesión', color: '#10B981', isMain: true },
-    { key: 'access_events', label: 'Eventos y Sorteos', desc: 'Creación de eventos y sorteos', color: '#818CF8' },
-    { key: 'access_participations', label: 'Participaciones', desc: 'Revisar inscritos a eventos', color: '#F472B6' },
-    { key: 'access_most_streamed', label: 'Lo más Streameable', desc: 'Juegos destacados web', color: '#EC4899' },
-    { key: 'access_minigames', label: 'Minijuegos', desc: 'Banco de preguntas y dinámicas', color: '#A855F7' },
-    { key: 'access_tierlists', label: 'Tierlists', desc: 'Edición de personajes de tierlists', color: '#F59E0B' },
-    { key: 'access_ruleta', label: 'Ruleta de Sorteos', desc: 'Ruleta animada en directo', color: '#A855F7' },
-    { key: 'access_twitch_giveaway', label: 'Sorteo en Vivo (Chat)', desc: 'Sorteo de palabras clave', color: '#9146FF' },
-    { key: 'access_twitch', label: 'Canjes de Twitch', desc: 'Reclamos de puntos de canal', color: '#8B5CF6' },
-    { key: 'access_scheduled_messages', label: 'Mensajes Programados', desc: 'Temporizadores del bot', color: '#3B82F6' },
-    { key: 'access_song_request', label: 'Song Request (Configuración Total)', desc: 'Tokens, comando Twitch, overlay OBS y cola', color: '#1DB954' },
-    { key: 'access_song_request_queue', label: 'Song Request (Solo Cola de Canciones)', desc: 'Gestionar, agregar y quitar peticiones', color: '#10B981' },
+    // 1. Bot para Twitch (Verde)
+    { key: 'access_birthdays', label: 'Cumpleaños', desc: 'Felicitaciones automáticas de viewers', color: '#10B981' },
+    { key: 'access_scheduled_messages', label: 'Mensajes Programados (y Bot)', desc: 'Temporizadores y credenciales de EmiliaMaria_exe', color: '#10B981' },
     { key: 'access_commands', label: 'Comandos del Chat', desc: 'Comandos de pelea y diversión', color: '#10B981' },
-    { key: 'access_birthdays', label: 'Cumpleaños', desc: 'Felicitaciones automáticas de viewers', color: '#EC4899' },
-    { key: 'access_bot_credentials', label: 'Credenciales Bot', desc: 'Configuración de cuenta y token', color: '#9146FF' }
+    { key: 'access_stream_analytics', label: 'Analytics Semanal', desc: 'Ranking semanal de Mods, VIPs y Viewers a Discord', color: '#10B981' },
+    // 2. Herramientas de la Web (Rosa)
+    { key: 'access_events', label: 'Crear Sorteo o Evento', desc: 'Creación de eventos y sorteos', color: '#EC4899' },
+    { key: 'access_participations', label: 'Gestionar Participaciones', desc: 'Revisar inscritos a eventos y sorteos', color: '#EC4899' },
+    { key: 'access_most_streamed', label: 'Lo más Streameable', desc: 'Juegos destacados web', color: '#EC4899' },
+    { key: 'access_minigames', label: 'Minijuegos', desc: 'Banco de preguntas y dinámicas', color: '#EC4899' },
+    { key: 'access_tierlists', label: 'Contenido Tierlists', desc: 'Edición de personajes de tierlists', color: '#EC4899' },
+    { key: 'access_ruleta_sangrienta', label: 'Ruleta Sangrienta', desc: 'Doble ruleta temática con overlay OBS', color: '#F472B6' },
+    // 3. Herramientas Twitch (Celeste)
+    { key: 'access_ruleta', label: 'Ruleta de Sorteos', desc: 'Ruleta animada en directo', color: '#38BDF8' },
+    { key: 'access_twitch_giveaway', label: 'Sorteo en Vivo (Chat)', desc: 'Sorteo por palabras clave en el chat', color: '#38BDF8' },
+    { key: 'access_twitch', label: 'Inscripciones por Canje (y EvilTokkii)', desc: 'Reclamos de puntos de canal y token de streamer', color: '#38BDF8' },
+    { key: 'access_song_request', label: 'Song Request (Configuración Total)', desc: 'Spotify, comando Twitch, overlay OBS y cola', color: '#1DB954' },
+    { key: 'access_song_request_queue', label: 'Song Request (Solo Cola de Canciones)', desc: 'Gestionar, agregar y quitar peticiones', color: '#38BDF8' }
 ];
 
 export default function UserPermissionsManager({ supabase, triggerToast, sessionEmail }) {
@@ -161,6 +165,7 @@ export default function UserPermissionsManager({ supabase, triggerToast, session
                 access_most_streamed: false,
                 access_minigames: false,
                 access_tierlists: false,
+                access_ruleta_sangrienta: false,
                 access_ruleta: false,
                 access_twitch_giveaway: false,
                 access_twitch: false,
@@ -169,7 +174,7 @@ export default function UserPermissionsManager({ supabase, triggerToast, session
                 access_song_request_queue: false,
                 access_commands: false,
                 access_birthdays: false,
-                access_bot_credentials: false,
+                access_stream_analytics: false,
                 created_at: new Date().toISOString()
             };
 

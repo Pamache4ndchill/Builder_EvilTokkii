@@ -718,7 +718,11 @@ function App() {
         case 'tierlists':
           return sessionPermissions.access_tierlists !== undefined ? !!sessionPermissions.access_tierlists : true;
         case 'stream_analytics':
-          return isBroadcasterOrPamache || !!(sessionPermissions.access_twitch || sessionPermissions.access_scheduled_messages || sessionPermissions.access_song_request);
+          return isBroadcasterOrPamache || (
+            sessionPermissions.access_stream_analytics !== undefined
+              ? !!sessionPermissions.access_stream_analytics
+              : !!(sessionPermissions.access_twitch || sessionPermissions.access_scheduled_messages)
+          );
         case 'admin':
           return isBroadcasterOrPamache || !!(
             sessionPermissions.access_participations ||
@@ -5851,10 +5855,10 @@ function App() {
               
               {/* Cumpleaños */}
               <div 
-                className="dashboard-card theme-green" 
+                className={`dashboard-card theme-green ${!hasAccess('birthdays') ? 'restricted' : ''}`} 
                 onClick={() => restrictedNavigate('view_birthdays', 'birthdays')}
               >
-                <div className="icon-bg" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#10B981' }}>
+                <div className="icon-bg" style={{ background: hasAccess('birthdays') ? 'rgba(16, 185, 129, 0.12)' : 'rgba(15, 23, 42, 0.5)', color: '#10B981' }}>
                   <Cake size={26} color="#10B981" />
                 </div>
                 <div className="dashboard-card-info">
