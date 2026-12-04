@@ -5891,6 +5891,22 @@ function App() {
                 </div>
               </div>
 
+              {/* Analytics Semanal */}
+              <div 
+                className={`dashboard-card theme-green ${!hasAccess('stream_analytics') ? 'restricted' : ''}`} 
+                onClick={() => restrictedNavigate('view_stream_analytics', 'stream_analytics')}
+              >
+                <div className="icon-bg" style={{ background: hasAccess('stream_analytics') ? 'rgba(16, 185, 129, 0.12)' : 'rgba(15, 23, 42, 0.5)', color: '#10B981' }}>
+                  <BarChart3 size={26} color="#10B981" />
+                </div>
+                <div className="dashboard-card-info">
+                  <h3 style={{ color: 'var(--text-main)' }}>
+                    Analytics Semanal {liveStreamStatus?.isLive && <span style={{ fontSize: '0.7rem', color: '#F87171', marginLeft: '6px' }}>● EN VIVO</span>}
+                  </h3>
+                  <p>Detecta streams en vivo, mide Mods/VIPs/Viewers más activos y envía el ranking semanal a Discord.</p>
+                </div>
+              </div>
+
             </div>
 
             {/* 2. SECCIÓN: HERRAMIENTAS DE LA WEB (Rosa #EC4899) */}
@@ -6031,21 +6047,6 @@ function App() {
                 <div className="dashboard-card-info">
                   <h3 style={{ color: 'var(--text-main)' }}>Song Request</h3>
                   <p>Gestiona la cola de canciones pedidas por el chat y visualiza el reproductor.</p>
-                </div>
-              </div>
-
-              <div 
-                className={`dashboard-card theme-cyan ${!hasAccess('stream_analytics') ? 'restricted' : ''}`} 
-                onClick={() => restrictedNavigate('view_stream_analytics', 'stream_analytics')}
-              >
-                <div className="icon-bg" style={{ background: hasAccess('stream_analytics') ? 'rgba(168, 85, 247, 0.16)' : 'rgba(15, 23, 42, 0.5)', color: '#C084FC' }}>
-                  <BarChart3 size={26} color="#C084FC" />
-                </div>
-                <div className="dashboard-card-info">
-                  <h3 style={{ color: 'var(--text-main)' }}>
-                    Analytics Semanal {liveStreamStatus?.isLive && <span style={{ fontSize: '0.7rem', color: '#F87171', marginLeft: '6px' }}>● EN VIVO</span>}
-                  </h3>
-                  <p>Detecta streams en vivo, mide Mods/VIPs/Viewers más activos y envía el ranking semanal a Discord.</p>
                 </div>
               </div>
 
