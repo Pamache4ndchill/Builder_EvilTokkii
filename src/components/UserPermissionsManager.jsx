@@ -11,7 +11,6 @@ const PERMISSION_COLUMNS = [
     { key: 'access_birthdays', label: 'Cumpleaños', desc: 'Felicitaciones automáticas de viewers', color: '#10B981' },
     { key: 'access_scheduled_messages', label: 'Mensajes Programados (y Bot)', desc: 'Temporizadores y credenciales de EmiliaMaria_exe', color: '#10B981' },
     { key: 'access_commands', label: 'Comandos del Chat', desc: 'Comandos de pelea y diversión', color: '#10B981' },
-    { key: 'access_stream_analytics', label: 'Analytics Semanal', desc: 'Ranking semanal de Mods, VIPs y Viewers a Discord', color: '#10B981' },
     // 2. Herramientas de la Web (Rosa)
     { key: 'access_events', label: 'Crear Sorteo o Evento', desc: 'Creación de eventos y sorteos', color: '#EC4899' },
     { key: 'access_participations', label: 'Gestionar Participaciones', desc: 'Revisar inscritos a eventos y sorteos', color: '#EC4899' },
@@ -174,7 +173,6 @@ export default function UserPermissionsManager({ supabase, triggerToast, session
                 access_song_request_queue: false,
                 access_commands: false,
                 access_birthdays: false,
-                access_stream_analytics: false,
                 created_at: new Date().toISOString()
             };
 
