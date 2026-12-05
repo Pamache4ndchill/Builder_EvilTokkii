@@ -3,7 +3,8 @@ import { Globe, Tv, Bot, Plus, Sparkles, Award, Image as ImageIcon, Type, Trash2
 import { createClient } from '@supabase/supabase-js';
 import { deliverPackForRedemption, getLocalStatusMap, setLocalClaimStatus } from './services/tcgBridgeService';
 import {
-  parseTwitchIrcMessageForAnalytics,
+  parseTwitchIrcPacketForAnalytics,
+  fetchStreamActivityMap,
   checkTwitchStreamLive,
   syncStreamAnalyticsBatch
 } from './services/streamAnalyticsService';
@@ -2210,21 +2211,23 @@ function App() {
             // Captura de actividad del chat para Analytics Semanal (solo mientras @eviltokkii está EN VIVO)
             if (activeLiveStreamRef.current && activeLiveStreamRef.current.isLive) {
               try {
-                const parsedUser = parseTwitchIrcMessageForAnalytics(rawMessage);
-                if (parsedUser) {
-                  const prev = analyticsUserCountsRef.current.get(parsedUser.username);
-                  const nextCount = (prev?.messageCount || 0) + 1;
-                  analyticsUserCountsRef.current.set(parsedUser.username, {
-                    username: parsedUser.username,
-                    displayName: parsedUser.displayName || prev?.displayName || parsedUser.username,
-                    role: parsedUser.role === 'mod'
-                      ? 'mod'
-                      : (parsedUser.role === 'vip' && prev?.role !== 'mod' ? 'vip' : (prev?.role || parsedUser.role)),
-                    isSub: !!(parsedUser.isSub || prev?.isSub),
-                    messageCount: nextCount
-                  });
-                  analyticsDirtyUsersRef.current.add(parsedUser.username);
-                  activeLiveStreamRef.current.totalMessages = (activeLiveStreamRef.current.totalMessages || 0) + 1;
+                const parsedUsers = parseTwitchIrcPacketForAnalytics(rawMessage);
+                if (parsedUsers.length > 0) {
+                  for (const parsedUser of parsedUsers) {
+                    const prev = analyticsUserCountsRef.current.get(parsedUser.username);
+                    const nextCount = (prev?.messageCount || 0) + 1;
+                    analyticsUserCountsRef.current.set(parsedUser.username, {
+                      username: parsedUser.username,
+                      displayName: parsedUser.displayName || prev?.displayName || parsedUser.username,
+                      role: parsedUser.role === 'mod'
+                        ? 'mod'
+                        : (parsedUser.role === 'vip' && prev?.role !== 'mod' ? 'vip' : (prev?.role || parsedUser.role)),
+                      isSub: !!(parsedUser.isSub || prev?.isSub),
+                      messageCount: nextCount
+                    });
+                    analyticsDirtyUsersRef.current.add(parsedUser.username);
+                    activeLiveStreamRef.current.totalMessages = (activeLiveStreamRef.current.totalMessages || 0) + 1;
+                  }
                   setLiveSessionStats({ messagesThisStream: activeLiveStreamRef.current.totalMessages });
                 }
               } catch (e) {}
@@ -4003,8 +4006,9 @@ function App() {
       if (liveInfo.isLive) {
         const prev = activeLiveStreamRef.current;
         if (!prev || prev.streamId !== liveInfo.streamId) {
-          // Nuevo stream detectado
-          analyticsUserCountsRef.current = new Map();
+          // Nuevo stream detectado o recarga a mitad de stream: hidratar conteos previos de Supabase para no perder progreso
+          const hydrated = await fetchStreamActivityMap(liveInfo.streamId);
+          analyticsUserCountsRef.current = hydrated.map;
           analyticsDirtyUsersRef.current = new Set();
           activeLiveStreamRef.current = {
             isLive: true,
@@ -4016,10 +4020,10 @@ function App() {
             peakViewers: liveInfo.viewerCount,
             viewerSamples: 1,
             viewerSum: liveInfo.viewerCount,
-            totalMessages: 0,
+            totalMessages: hydrated.totalMessages || 0,
             endedAt: null
           };
-          setLiveSessionStats({ messagesThisStream: 0 });
+          setLiveSessionStats({ messagesThisStream: hydrated.totalMessages || 0 });
           addBotLog(`🔴 [Analytics] Stream EN VIVO detectado: "${liveInfo.title}" (${liveInfo.gameName})`);
           await flushLiveAnalyticsToSupabase(true);
         } else {

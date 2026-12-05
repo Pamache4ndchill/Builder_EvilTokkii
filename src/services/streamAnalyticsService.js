@@ -33,33 +33,31 @@ export const IGNORED_ANALYTICS_ACCOUNTS = new Set([
 ]);
 
 /**
- * Parsea una línea cruda de Twitch IRC PRIVMSG (con tags) para extraer usuario y rol exacto.
+ * Parsea UNA línea cruda de Twitch IRC PRIVMSG (con tags) para extraer usuario y rol exacto.
+ * Separa primero los @tags del cuerpo IRC para evitar que los ':' en emotes/respuestas corrompan el username.
  */
 export function parseTwitchIrcMessageForAnalytics(rawLine) {
     if (!rawLine || !rawLine.includes('PRIVMSG')) return null;
 
-    const privMatch = rawLine.match(/:([^!]+)![^@]+@[^\s]+\s+PRIVMSG\s+#[^\s]+\s+:(.*)/);
-    if (!privMatch) return null;
-
-    const username = (privMatch[1] || '').trim().toLowerCase();
-    if (!username || IGNORED_ANALYTICS_ACCOUNTS.has(username)) return null;
-
-    let displayName = privMatch[1].trim();
+    const line = String(rawLine).trim();
+    let ircBody = line;
+    let displayNameFromTag = '';
     let badgesRaw = '';
     let isModTag = false;
     let isSubTag = false;
 
-    if (rawLine.startsWith('@')) {
-        const tagEnd = rawLine.indexOf(' ');
+    if (line.startsWith('@')) {
+        const tagEnd = line.indexOf(' ');
         if (tagEnd > 1) {
-            const tagStr = rawLine.slice(1, tagEnd);
+            const tagStr = line.slice(1, tagEnd);
+            ircBody = line.slice(tagEnd + 1).trim();
             const parts = tagStr.split(';');
             for (const p of parts) {
                 const eqIdx = p.indexOf('=');
                 if (eqIdx === -1) continue;
                 const k = p.slice(0, eqIdx);
                 const v = p.slice(eqIdx + 1);
-                if (k === 'display-name' && v) displayName = v;
+                if (k === 'display-name' && v) displayNameFromTag = v;
                 else if (k === 'badges') badgesRaw = v || '';
                 else if (k === 'mod') isModTag = v === '1';
                 else if (k === 'subscriber') isSubTag = v === '1';
@@ -67,6 +65,13 @@ export function parseTwitchIrcMessageForAnalytics(rawLine) {
         }
     }
 
+    const privMatch = ircBody.match(/^:([^!\s]+)![^@\s]+@[^\s]+\s+PRIVMSG\s+#[^\s]+\s+:(.*)/);
+    if (!privMatch) return null;
+
+    const username = (privMatch[1] || '').trim().toLowerCase();
+    if (!username || IGNORED_ANALYTICS_ACCOUNTS.has(username)) return null;
+
+    const displayName = (displayNameFromTag || privMatch[1]).trim();
     const badgesList = badgesRaw ? badgesRaw.split(',') : [];
     const hasBadge = (prefix) => badgesList.some(b => b.startsWith(prefix + '/'));
 
@@ -87,6 +92,66 @@ export function parseTwitchIrcMessageForAnalytics(rawLine) {
         role,
         isSub
     };
+}
+
+/**
+ * Procesa un paquete completo de Twitch IRC WebSocket (puede traer múltiples líneas separadas por \r\n).
+ */
+export function parseTwitchIrcPacketForAnalytics(rawPacket) {
+    if (!rawPacket) return [];
+    const lines = String(rawPacket).split(/\r?\n/);
+    const results = [];
+    for (const line of lines) {
+        if (!line || !line.includes('PRIVMSG')) continue;
+        const parsed = parseTwitchIrcMessageForAnalytics(line);
+        if (parsed) results.push(parsed);
+    }
+    return results;
+}
+
+/**
+ * Carga los conteos previos de un stream en curso desde Supabase (para continuar sumando tras recargar la página).
+ */
+export async function fetchStreamActivityMap(streamId) {
+    const map = new Map();
+    if (!streamId) return { map, totalMessages: 0 };
+    try {
+        const { data, error } = await supabaseAnalytics
+            .from('stream_weekly_activity')
+            .select('*')
+            .eq('stream_id', String(streamId));
+
+        if (!error && Array.isArray(data)) {
+            let total = 0;
+            for (const row of data) {
+                const rawUser = (row.username || '').trim().toLowerCase();
+                const uname = (rawUser.includes(';') || rawUser.includes(' ') || rawUser.includes(':'))
+                    ? (row.display_name || rawUser).trim().toLowerCase()
+                    : rawUser;
+                if (!uname || IGNORED_ANALYTICS_ACCOUNTS.has(uname)) continue;
+                const count = Number(row.message_count) || 0;
+                total += count;
+                const prev = map.get(uname);
+                if (!prev) {
+                    map.set(uname, {
+                        username: uname,
+                        displayName: row.display_name || uname,
+                        role: row.role || 'viewer',
+                        isSub: !!row.is_sub,
+                        messageCount: count
+                    });
+                } else {
+                    prev.messageCount += count;
+                    if (row.is_sub) prev.isSub = true;
+                    if (row.role === 'mod' || (row.role === 'vip' && prev.role !== 'mod')) prev.role = row.role;
+                }
+            }
+            return { map, totalMessages: total };
+        }
+    } catch (e) {
+        console.warn('Error hydrating stream activity map:', e);
+    }
+    return { map, totalMessages: 0 };
 }
 
 /**
@@ -238,7 +303,11 @@ export async function fetchWeeklyAnalyticsSummary() {
         let totalMessagesFromUsers = 0;
 
         for (const row of safeActivities) {
-            const uname = (row.username || '').toLowerCase();
+            const rawUser = (row.username || '').trim().toLowerCase();
+            // Normalizar si hubiera alguna fila legacy corrupta con tags dentro de username
+            const uname = (rawUser.includes(';') || rawUser.includes(' ') || rawUser.includes(':'))
+                ? (row.display_name || rawUser).trim().toLowerCase()
+                : rawUser;
             if (!uname || IGNORED_ANALYTICS_ACCOUNTS.has(uname)) continue;
 
             const count = Number(row.message_count) || 0;
