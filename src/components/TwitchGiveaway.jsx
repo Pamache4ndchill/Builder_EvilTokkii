@@ -77,11 +77,11 @@ export const TwitchGiveawaySidebar = ({
                     style={{ 
                         width: '100%', 
                         padding: '12px',
-                        border: participants.length > 0 ? '2px solid #9146FF' : 'none',
+                        border: participants.length > 0 ? '2px solid #d9468f' : 'none',
                         marginTop: '4px'
                     }}
                 >
-                    <Trophy size={18} color={participants.length > 0 ? '#9146FF' : '#888'} />
+                    <Trophy size={18} color={participants.length > 0 ? '#d9468f' : '#888'} />
                     {winner ? "RE-SORTEAR GANADOR" : "SORTEAR GANADOR"}
                 </button>
             </div>
@@ -103,7 +103,7 @@ export const TwitchGiveawaySidebar = ({
                 {/* Switch: Suscriptores x2 Chance */}
                 <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', gap: '10px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Sparkles size={16} color="#EC4899" />
+                        <Sparkles size={16} color="#d9468f" />
                         <div>
                             <div style={{ color: '#F8FAFC', fontSize: '0.85rem', fontWeight: 600 }}>Subs tienen x2 Chance</div>
                             <div style={{ color: '#94A3B8', fontSize: '0.72rem' }}>Doble probabilidad para suscriptores</div>
@@ -113,14 +113,14 @@ export const TwitchGiveawaySidebar = ({
                         type="checkbox"
                         checked={subMultiplierActive}
                         onChange={(e) => setSubMultiplierActive(e.target.checked)}
-                        style={{ width: '18px', height: '18px', accentColor: '#EC4899', cursor: 'pointer' }}
+                        style={{ width: '18px', height: '18px', accentColor: '#d9468f', cursor: 'pointer' }}
                     />
                 </label>
 
                 {/* Switch: Sorteo solo para Suscriptores */}
                 <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', gap: '10px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Lock size={16} color="#A855F7" />
+                        <Lock size={16} color="#d9468f" />
                         <div>
                             <div style={{ color: '#F8FAFC', fontSize: '0.85rem', fontWeight: 600 }}>Solo Suscriptores</div>
                             <div style={{ color: '#94A3B8', fontSize: '0.72rem' }}>Exclusivo para subs de Twitch</div>
@@ -130,14 +130,14 @@ export const TwitchGiveawaySidebar = ({
                         type="checkbox"
                         checked={subsOnly}
                         onChange={(e) => setSubsOnly(e.target.checked)}
-                        style={{ width: '18px', height: '18px', accentColor: '#A855F7', cursor: 'pointer' }}
+                        style={{ width: '18px', height: '18px', accentColor: '#d9468f', cursor: 'pointer' }}
                     />
                 </label>
 
                 {/* Switch: Permitir Moderadores */}
                 <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', gap: '10px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Shield size={16} color="#10B981" />
+                        <Shield size={16} color="#d9468f" />
                         <div>
                             <div style={{ color: '#F8FAFC', fontSize: '0.85rem', fontWeight: 600 }}>Permitir Moderadores</div>
                             <div style={{ color: '#94A3B8', fontSize: '0.72rem' }}>Mods pueden entrar al sorteo</div>
@@ -147,14 +147,14 @@ export const TwitchGiveawaySidebar = ({
                         type="checkbox"
                         checked={allowMods}
                         onChange={(e) => setAllowMods(e.target.checked)}
-                        style={{ width: '18px', height: '18px', accentColor: '#10B981', cursor: 'pointer' }}
+                        style={{ width: '18px', height: '18px', accentColor: '#d9468f', cursor: 'pointer' }}
                     />
                 </label>
 
                 {/* Switch: Permitir VIPs */}
                 <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', gap: '10px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Crown size={16} color="#F59E0B" />
+                        <Crown size={16} color="#d9468f" />
                         <div>
                             <div style={{ color: '#F8FAFC', fontSize: '0.85rem', fontWeight: 600 }}>Permitir VIPs</div>
                             <div style={{ color: '#94A3B8', fontSize: '0.72rem' }}>Insignias VIP pueden participar</div>
@@ -164,7 +164,7 @@ export const TwitchGiveawaySidebar = ({
                         type="checkbox"
                         checked={allowVips}
                         onChange={(e) => setAllowVips(e.target.checked)}
-                        style={{ width: '18px', height: '18px', accentColor: '#F59E0B', cursor: 'pointer' }}
+                        style={{ width: '18px', height: '18px', accentColor: '#d9468f', cursor: 'pointer' }}
                     />
                 </label>
             </div>
@@ -196,7 +196,7 @@ export const TwitchGiveawayMain = ({
                     {isStarted ? "🔴 ESCUCHANDO CHAT DE TWITCH EN VIVO..." : "LISTO PARA EMPEZAR"}
                 </div>
                 <p style={{ marginTop: '0.8rem', marginBottom: 0, color: 'var(--text-muted)', fontSize: '0.95rem' }}>
-                    Los espectadores que escriban <span style={{ color: '#9146FF', fontWeight: 'bold' }}>{keyword}</span> en el chat de <strong>@eviltokkii</strong> entrarán automáticamente.
+                    Los espectadores que escriban <span style={{ color: '#d9468f', fontWeight: 'bold' }}>{keyword}</span> en el chat de <strong>@eviltokkii</strong> entrarán automáticamente.
                 </p>
             </div>
 
@@ -222,14 +222,14 @@ export const TwitchGiveawayMain = ({
                 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '10px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <Users size={20} color="#9146FF" />
+                            <Users size={20} color="#d9468f" />
                             <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#F8FAFC', fontWeight: 700 }}>
                                 En Lista
                             </h3>
                         </div>
                         <span style={{
-                            background: 'rgba(145, 70, 255, 0.2)',
-                            color: '#C084FC',
+                            background: 'rgba(217, 70, 143, 0.2)',
+                            color: '#e879a8',
                             fontWeight: 800,
                             padding: '3px 10px',
                             borderRadius: '12px',
@@ -270,7 +270,7 @@ export const TwitchGiveawayMain = ({
                                                 width: '32px',
                                                 height: '32px',
                                                 borderRadius: '50%',
-                                                background: isSub ? 'linear-gradient(135deg, #EC4899, #A855F7)' : 'rgba(255,255,255,0.1)',
+                                                background: isSub ? '#d9468f' : 'rgba(255,255,255,0.1)',
                                                 color: '#FFF',
                                                 fontWeight: 800,
                                                 fontSize: '0.85rem',
@@ -287,17 +287,17 @@ export const TwitchGiveawayMain = ({
                                                 </strong>
                                                 <div style={{ display: 'flex', gap: '4px', marginTop: '2px', flexWrap: 'wrap' }}>
                                                     {isSub && (
-                                                        <span style={{ fontSize: '0.68rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(236, 72, 153, 0.2)', color: '#EC4899', fontWeight: 700 }}>
+                                                        <span style={{ fontSize: '0.68rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(217, 70, 143, 0.2)', color: '#d9468f', fontWeight: 700 }}>
                                                             ★ SUB {subMultiplierActive && '(x2)'}
                                                         </span>
                                                     )}
                                                     {isMod && (
-                                                        <span style={{ fontSize: '0.68rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(16, 185, 129, 0.2)', color: '#10B981', fontWeight: 700 }}>
+                                                        <span style={{ fontSize: '0.68rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(255, 255, 255, 0.06)', color: '#d9468f', fontWeight: 700 }}>
                                                             🛡️ MOD
                                                         </span>
                                                     )}
                                                     {isVip && (
-                                                        <span style={{ fontSize: '0.68rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(245, 158, 11, 0.2)', color: '#F59E0B', fontWeight: 700 }}>
+                                                        <span style={{ fontSize: '0.68rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(217, 70, 143, 0.2)', color: '#d9468f', fontWeight: 700 }}>
                                                             👑 VIP
                                                         </span>
                                                     )}
@@ -314,7 +314,7 @@ export const TwitchGiveawayMain = ({
                                 <Radio size={36} style={{ margin: '0 auto 10px', opacity: 0.4 }} />
                                 <p style={{ margin: 0 }}>Aún no hay participantes en la lista.</p>
                                 <span style={{ fontSize: '0.78rem', color: '#64748B' }}>
-                                    Diles que escriban <strong style={{ color: '#9146FF' }}>{keyword}</strong> en el chat de Twitch.
+                                    Diles que escriban <strong style={{ color: '#d9468f' }}>{keyword}</strong> en el chat de Twitch.
                                 </span>
                             </div>
                         )}
@@ -340,13 +340,13 @@ export const TwitchGiveawayMain = ({
                         width: '90px',
                         height: '90px',
                         borderRadius: '50%',
-                        background: isStarted ? 'rgba(0, 255, 136, 0.15)' : 'rgba(145, 70, 255, 0.15)',
-                        border: isStarted ? '2px solid #00ff88' : '2px solid #9146FF',
+                        background: isStarted ? 'rgba(255, 255, 255, 0.06)' : 'rgba(217, 70, 143, 0.15)',
+                        border: isStarted ? '2px solid #e879a8' : '2px solid #d9468f',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: isStarted ? '#00ff88' : '#9146FF',
-                        boxShadow: isStarted ? '0 0 35px rgba(0, 255, 136, 0.4)' : '0 0 35px rgba(145, 70, 255, 0.3)'
+                        color: isStarted ? '#e879a8' : '#d9468f',
+                        boxShadow: isStarted ? '0 0 35px rgba(255, 255, 255, 0.14)' : '0 0 35px rgba(217, 70, 143, 0.3)'
                     }}>
                         <Radio size={46} className={isStarted ? "animate-pulse" : ""} />
                     </div>
@@ -366,22 +366,22 @@ export const TwitchGiveawayMain = ({
                     {/* Resumen de Reglas Activas */}
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
                         {subMultiplierActive && (
-                            <span style={{ fontSize: '0.75rem', padding: '4px 10px', background: 'rgba(236, 72, 153, 0.15)', color: '#EC4899', borderRadius: '12px', fontWeight: 700 }}>
+                            <span style={{ fontSize: '0.75rem', padding: '4px 10px', background: 'rgba(217, 70, 143, 0.15)', color: '#d9468f', borderRadius: '12px', fontWeight: 700 }}>
                                 ★ Subs x2 Chance
                             </span>
                         )}
                         {subsOnly && (
-                            <span style={{ fontSize: '0.75rem', padding: '4px 10px', background: 'rgba(168, 85, 247, 0.15)', color: '#A855F7', borderRadius: '12px', fontWeight: 700 }}>
+                            <span style={{ fontSize: '0.75rem', padding: '4px 10px', background: 'rgba(217, 70, 143, 0.15)', color: '#d9468f', borderRadius: '12px', fontWeight: 700 }}>
                                 🔒 Solo Suscriptores
                             </span>
                         )}
                         {!allowMods && (
-                            <span style={{ fontSize: '0.75rem', padding: '4px 10px', background: 'rgba(239, 68, 68, 0.15)', color: '#EF4444', borderRadius: '12px', fontWeight: 700 }}>
+                            <span style={{ fontSize: '0.75rem', padding: '4px 10px', background: 'rgba(255, 255, 255, 0.06)', color: '#9ca3af', borderRadius: '12px', fontWeight: 700 }}>
                                 🚫 Mods Excluidos
                             </span>
                         )}
                         {!allowVips && (
-                            <span style={{ fontSize: '0.75rem', padding: '4px 10px', background: 'rgba(239, 68, 68, 0.15)', color: '#EF4444', borderRadius: '12px', fontWeight: 700 }}>
+                            <span style={{ fontSize: '0.75rem', padding: '4px 10px', background: 'rgba(255, 255, 255, 0.06)', color: '#9ca3af', borderRadius: '12px', fontWeight: 700 }}>
                                 🚫 VIPs Excluidos
                             </span>
                         )}
@@ -397,7 +397,7 @@ export const TwitchGiveawayMain = ({
                         alignItems: 'center',
                         gap: '12px'
                     }}>
-                        <Trophy size={22} color="#9146FF" />
+                        <Trophy size={22} color="#d9468f" />
                         <span style={{ fontWeight: 800, fontSize: '1.2rem', color: '#F8FAFC' }}>
                             {participants.length} Participante{participants.length !== 1 ? 's' : ''} Válido{participants.length !== 1 ? 's' : ''}
                         </span>
@@ -431,7 +431,7 @@ export const TwitchGiveawayMain = ({
                                 {[...Array(40)].map((_, i) => (
                                     <div key={i} className="gift-confetti" style={{
                                         left: `${Math.random() * 100}%`,
-                                        backgroundColor: ['#9146FF', '#00d4ff', '#EC4899', '#ffffff', '#F59E0B'][i % 5],
+                                        backgroundColor: ['#d9468f', '#e879a8', '#d9468f', '#ffffff', '#d9468f'][i % 5],
                                         animationDelay: `${Math.random() * 3}s`,
                                         transform: `rotate(${Math.random() * 360}deg)`
                                     }}></div>

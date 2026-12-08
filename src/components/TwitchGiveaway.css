@@ -20,34 +20,30 @@
 }
 
 .gift-title {
-    font-size: 2.2rem;
-    font-weight: 900;
-    margin-bottom: 0.5rem;
-    background: linear-gradient(135deg, #9146FF, #00d4ff);
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-transform: uppercase;
-    letter-spacing: -1px;
+    font-size: 1.65rem;
+    font-weight: 700;
+    margin-bottom: 0.45rem;
+    color: var(--text-main);
+    letter-spacing: -0.02em;
 }
 
 .gift-status-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.5rem 1.25rem;
-    background: rgba(145, 70, 255, 0.15);
-    border: 1px solid rgba(145, 70, 255, 0.3);
-    border-radius: 2rem;
-    color: #bf94ff;
-    font-size: 0.95rem;
-    font-weight: 700;
+    padding: 0.38rem 0.95rem;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    border-radius: 999px;
+    color: #e879a8;
+    font-size: 0.84rem;
+    font-weight: 600;
 }
 
 .gift-status-badge.active {
-    background: rgba(0, 255, 136, 0.15);
-    border-color: rgba(0, 255, 136, 0.4);
-    color: #00ff88;
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #e879a8;
 }
 
 .gift-pulse {
@@ -85,35 +81,36 @@
 }
 
 .gift-setup-card {
-    background: rgba(15, 23, 42, 0.6);
+    background: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 1.5rem;
+    border-radius: var(--radius-xl);
     padding: 1.5rem;
 }
 
 .gift-setup-title {
-    font-size: 1.2rem;
-    font-weight: 700;
-    margin-bottom: 1.5rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 1.2rem;
     color: var(--text-main);
 }
 
 .gift-input-field {
     width: 100%;
-    background: rgba(0, 0, 0, 0.3);
+    background: var(--bg-input);
     border: 1px solid var(--border-color);
-    border-radius: 0.8rem;
-    padding: 0.8rem 1.25rem;
-    color: white;
-    font-size: 1rem;
-    font-weight: 600;
+    border-radius: var(--radius-md);
+    padding: 0.7rem 1rem;
+    color: var(--text-main);
+    font-size: 0.94rem;
+    font-weight: 500;
     margin-bottom: 1rem;
     outline: none;
+    transition: var(--transition);
 }
 
 .gift-input-field:focus {
-    border-color: #9146FF;
-    box-shadow: 0 0 15px rgba(145, 70, 255, 0.2);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary-soft);
 }
 
 .gift-action-btns {
@@ -138,15 +135,15 @@
 }
 
 .gift-btn-start {
-    background: #9146FF;
+    background: #d9468f;
     color: white;
-    box-shadow: 0 8px 20px rgba(145, 70, 255, 0.3);
+    box-shadow: 0 8px 20px rgba(217, 70, 143, 0.3);
 }
 
 .gift-btn-stop {
-    background: #ef4444;
+    background: #9ca3af;
     color: white;
-    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+    box-shadow: 0 8px 20px rgba(255, 255, 255, 0.14);
 }
 
 .gift-btn-draw {
@@ -198,11 +195,11 @@
 
 .gift-count {
     font-size: 0.85rem;
-    background: rgba(145, 70, 255, 0.2);
-    border: 1px solid rgba(145, 70, 255, 0.3);
+    background: rgba(217, 70, 143, 0.2);
+    border: 1px solid rgba(217, 70, 143, 0.3);
     padding: 0.2rem 0.75rem;
     border-radius: 1rem;
-    color: #bf94ff;
+    color: #e879a8;
     font-weight: 700;
 }
 
@@ -229,7 +226,7 @@
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #9146FF, #ff006e);
+    background: #d9468f;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -257,12 +254,12 @@
 
 .gift-winner-card {
     background: linear-gradient(135deg, #240a40, #140b2e);
-    border: 2px solid #9146FF;
+    border: 2px solid #d9468f;
     border-radius: 2rem;
     padding: 3rem 4rem;
     text-align: center;
     position: relative;
-    box-shadow: 0 0 80px rgba(145, 70, 255, 0.5);
+    box-shadow: 0 0 80px rgba(217, 70, 143, 0.35);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -280,7 +277,7 @@
     font-size: 3rem;
     font-weight: 900;
     color: #ffffff;
-    text-shadow: 0 0 20px rgba(145, 70, 255, 0.8);
+    text-shadow: 0 0 20px rgba(217, 70, 143, 0.35);
 }
 
 .gift-confetti {

@@ -17,19 +17,17 @@
 }
 
 .ruleta-title {
-    font-size: 2.2rem;
-    font-weight: 800;
-    margin-bottom: 0.5rem;
-    background: linear-gradient(135deg, #a855f7, #ec4899);
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-transform: uppercase;
+    font-size: 1.65rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+    color: var(--text-main);
+    letter-spacing: -0.02em;
 }
 
 .ruleta-subtitle {
     color: var(--text-muted);
-    font-weight: 500;
+    font-size: 0.9rem;
+    font-weight: 400;
 }
 
 .ruleta-main-grid {
@@ -63,11 +61,11 @@
 
 .wheel-wrapper {
     position: relative;
-    padding: 1rem;
+    padding: 0.9rem;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--bg-card);
     border: 1px solid var(--border-color);
-    box-shadow: 0 0 40px rgba(168, 85, 247, 0.25);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
 .wheel-canvas {
@@ -117,7 +115,7 @@
 .spin-btn-bg {
     position: absolute;
     inset: 0;
-    background: #a855f7;
+    background: #d9468f;
     opacity: 0;
     transition: opacity 0.3s;
 }
@@ -166,8 +164,8 @@
 }
 
 .control-btn-long.active {
-    background: #a855f7;
-    border-color: #a855f7;
+    background: #d9468f;
+    border-color: #d9468f;
     color: white;
 }
 
@@ -212,13 +210,13 @@
 }
 
 .add-input:focus {
-    border-color: #a855f7;
+    border-color: #d9468f;
 }
 
 .add-btn {
     padding: 0.75rem;
     border-radius: 0.8rem;
-    background: #a855f7;
+    background: #d9468f;
     color: white;
     border: none;
     cursor: pointer;
@@ -234,7 +232,7 @@
 }
 
 .add-btn.delete:hover {
-    background: #ef4444;
+    background: #9ca3af;
 }
 
 .participants-list {
@@ -290,7 +288,7 @@
 }
 
 .action-btn.delete:hover {
-    color: #ef4444;
+    color: #9ca3af;
 }
 
 /* Winner Modal */
@@ -307,12 +305,12 @@
 
 .winner-modal {
     background: linear-gradient(135deg, #1e1b4b, #311042);
-    border: 2px solid #a855f7;
+    border: 2px solid #d9468f;
     border-radius: 2rem;
     padding: 3rem 4rem;
     text-align: center;
     position: relative;
-    box-shadow: 0 0 80px rgba(168, 85, 247, 0.5);
+    box-shadow: 0 0 80px rgba(217, 70, 143, 0.35);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -322,13 +320,13 @@
 .winner-icon-box {
     width: 5rem;
     height: 5rem;
-    background: rgba(168, 85, 247, 0.2);
-    border: 1px solid #a855f7;
+    background: rgba(217, 70, 143, 0.2);
+    border: 1px solid #d9468f;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #a855f7;
+    color: #d9468f;
     margin-bottom: 0.5rem;
 }
 
@@ -343,14 +341,14 @@
     font-size: 3rem;
     font-weight: 900;
     color: #ffffff;
-    text-shadow: 0 0 20px rgba(168, 85, 247, 0.8);
+    text-shadow: 0 0 20px rgba(217, 70, 143, 0.35);
 }
 
 .close-modal-btn {
     margin-top: 1rem;
     padding: 0.8rem 2rem;
     border-radius: 1.5rem;
-    background: #a855f7;
+    background: #d9468f;
     color: white;
     font-weight: 800;
     border: none;
@@ -390,7 +388,7 @@
     position: fixed;
     bottom: 2rem;
     right: 2rem;
-    background: #a855f7;
+    background: #d9468f;
     color: white;
     padding: 0.8rem 1.5rem;
     border-radius: 1rem;

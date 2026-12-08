@@ -1271,9 +1271,9 @@ export default function SpotifySongRequestManager({
             {/* ============================================================= */}
             <div style={{
                 background: isSongRequestEnabled 
-                    ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(15, 23, 42, 0.95) 100%)' 
-                    : 'linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(15, 23, 42, 0.95) 100%)',
-                border: isSongRequestEnabled ? '1.5px solid rgba(16, 185, 129, 0.45)' : '1.5px solid rgba(239, 68, 68, 0.35)',
+                    ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, var(--bg-input) 100%)' 
+                    : 'linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, var(--bg-input) 100%)',
+                border: isSongRequestEnabled ? '1.5px solid rgba(255, 255, 255, 0.14)' : '1.5px solid rgba(255, 255, 255, 0.14)',
                 borderRadius: '18px',
                 padding: '1.25rem 1.6rem',
                 display: 'flex',
@@ -1281,7 +1281,7 @@ export default function SpotifySongRequestManager({
                 justifyContent: 'space-between',
                 gap: '1rem',
                 marginBottom: '1.5rem',
-                boxShadow: isSongRequestEnabled ? '0 10px 25px -5px rgba(16, 185, 129, 0.15)' : 'none',
+                boxShadow: isSongRequestEnabled ? '0 10px 25px -5px rgba(255, 255, 255, 0.06)' : 'none',
                 flexWrap: 'wrap'
             }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
@@ -1289,8 +1289,8 @@ export default function SpotifySongRequestManager({
                         width: '48px',
                         height: '48px',
                         borderRadius: '14px',
-                        background: isSongRequestEnabled ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.18)',
-                        color: isSongRequestEnabled ? '#10B981' : '#EF4444',
+                        background: isSongRequestEnabled ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.06)',
+                        color: isSongRequestEnabled ? '#d9468f' : '#9ca3af',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -1308,9 +1308,9 @@ export default function SpotifySongRequestManager({
                                 fontWeight: 800,
                                 padding: '3px 10px',
                                 borderRadius: '12px',
-                                background: isSongRequestEnabled ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
-                                color: isSongRequestEnabled ? '#10B981' : '#EF4444',
-                                border: isSongRequestEnabled ? '1px solid rgba(16, 185, 129, 0.4)' : '1px solid rgba(239, 68, 68, 0.4)',
+                                background: isSongRequestEnabled ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.06)',
+                                color: isSongRequestEnabled ? '#d9468f' : '#9ca3af',
+                                border: isSongRequestEnabled ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(255, 255, 255, 0.14)',
                                 letterSpacing: '0.04em'
                             }}>
                                 {isSongRequestEnabled ? '🟢 CAPTURANDO' : '🔴 PAUSADO'}
@@ -1329,13 +1329,13 @@ export default function SpotifySongRequestManager({
                             display: 'flex',
                             alignItems: 'center',
                             gap: '8px',
-                            background: 'rgba(29, 185, 84, 0.12)',
-                            border: '1px solid rgba(29, 185, 84, 0.3)',
+                            background: 'rgba(255, 255, 255, 0.06)',
+                            border: '1px solid rgba(255, 255, 255, 0.14)',
                             padding: '6px 12px',
                             borderRadius: '10px'
                         }}>
-                            <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#1DB954' }} />
-                            <span style={{ fontSize: '0.82rem', color: '#1DB954', fontWeight: 700 }}>
+                            <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#d9468f' }} />
+                            <span style={{ fontSize: '0.82rem', color: '#d9468f', fontWeight: 700 }}>
                                 {spotifyUser?.display_name || 'Spotify Conectado'}
                             </span>
                         </div>
@@ -1355,9 +1355,9 @@ export default function SpotifySongRequestManager({
                             />
                             <span style={{
                                 position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0,
-                                backgroundColor: isSongRequestEnabled ? '#10B981' : '#334155',
+                                backgroundColor: isSongRequestEnabled ? '#d9468f' : '#1c222e',
                                 transition: '0.25s ease', borderRadius: '30px',
-                                boxShadow: isSongRequestEnabled ? '0 0 10px rgba(16, 185, 129, 0.4)' : 'none'
+                                boxShadow: isSongRequestEnabled ? '0 0 10px rgba(255, 255, 255, 0.14)' : 'none'
                             }}>
                                 <span style={{
                                     position: 'absolute', content: '""', height: '22px', width: '22px',
@@ -1373,8 +1373,8 @@ export default function SpotifySongRequestManager({
             {/* Aviso especial para asistentes o moderadores con permiso restringido */}
             {!canEditFullConfig && (
                 <div style={{
-                    background: 'rgba(16, 185, 129, 0.12)',
-                    border: '1.5px solid rgba(16, 185, 129, 0.4)',
+                    background: 'rgba(255, 255, 255, 0.06)',
+                    border: '1.5px solid rgba(255, 255, 255, 0.14)',
                     borderRadius: '16px',
                     padding: '14px 18px',
                     marginBottom: '1.5rem',
@@ -1383,9 +1383,9 @@ export default function SpotifySongRequestManager({
                     gap: '14px',
                     boxShadow: '0 4px 15px rgba(0, 0, 0, 0.2)'
                 }}>
-                    <ShieldCheck size={28} color="#10B981" />
+                    <ShieldCheck size={28} color="#d9468f" />
                     <div>
-                        <div style={{ color: '#10B981', fontWeight: 800, fontSize: '0.98rem' }}>
+                        <div style={{ color: '#d9468f', fontWeight: 800, fontSize: '0.98rem' }}>
                             Modo Asistente / Moderador Activo
                         </div>
                         <div style={{ color: '#CBD5E1', fontSize: '0.84rem', marginTop: '2px' }}>
@@ -1400,10 +1400,10 @@ export default function SpotifySongRequestManager({
                     {/* ============================================================= */}
                     {/* 🎵 2. CASILLA: PLAYLIST DE SPOTIFY (VINCULAR Y VACIAR) */}
                     {/* ============================================================= */}
-                    <div className="card" style={{ padding: '1.5rem 1.6rem', marginBottom: '1.5rem', background: 'rgba(15, 23, 42, 0.85)', border: '1px solid rgba(29, 185, 84, 0.3)' }}>
+                    <div className="card" style={{ padding: '1.5rem 1.6rem', marginBottom: '1.5rem', background: 'var(--bg-input)', border: '1px solid rgba(255, 255, 255, 0.14)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '10px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(29, 185, 84, 0.15)', color: '#1DB954', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(255, 255, 255, 0.06)', color: '#d9468f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                     <Music size={20} />
                                 </div>
                                 <div>
@@ -1421,9 +1421,9 @@ export default function SpotifySongRequestManager({
                                     type="button"
                                     onClick={handleClearAllPlaylist}
                                     style={{
-                                        background: 'rgba(239, 68, 68, 0.12)',
-                                        color: '#EF4444',
-                                        border: '1px solid rgba(239, 68, 68, 0.35)',
+                                        background: 'rgba(255, 255, 255, 0.06)',
+                                        color: '#9ca3af',
+                                        border: '1px solid rgba(255, 255, 255, 0.14)',
                                         borderRadius: '10px',
                                         padding: '8px 14px',
                                         fontSize: '0.82rem',
@@ -1460,9 +1460,9 @@ export default function SpotifySongRequestManager({
                                     type="button"
                                     onClick={() => handleSelectTargetMode('queue')}
                                     style={{
-                                        background: spotifyTargetMode === 'queue' ? 'rgba(16, 185, 129, 0.22)' : 'rgba(255, 255, 255, 0.05)',
-                                        border: `1.5px solid ${spotifyTargetMode === 'queue' ? '#10B981' : 'rgba(255, 255, 255, 0.12)'}`,
-                                        color: spotifyTargetMode === 'queue' ? '#34D399' : '#94A3B8',
+                                        background: spotifyTargetMode === 'queue' ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.05)',
+                                        border: `1.5px solid ${spotifyTargetMode === 'queue' ? '#d9468f' : 'rgba(255, 255, 255, 0.12)'}`,
+                                        color: spotifyTargetMode === 'queue' ? '#e879a8' : '#94A3B8',
                                         borderRadius: '8px',
                                         padding: '8px 14px',
                                         fontSize: '0.82rem',
@@ -1480,9 +1480,9 @@ export default function SpotifySongRequestManager({
                                     type="button"
                                     onClick={() => handleSelectTargetMode('playlist')}
                                     style={{
-                                        background: spotifyTargetMode === 'playlist' ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255, 255, 255, 0.05)',
-                                        border: `1.5px solid ${spotifyTargetMode === 'playlist' ? '#38BDF8' : 'rgba(255, 255, 255, 0.12)'}`,
-                                        color: spotifyTargetMode === 'playlist' ? '#38BDF8' : '#94A3B8',
+                                        background: spotifyTargetMode === 'playlist' ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.05)',
+                                        border: `1.5px solid ${spotifyTargetMode === 'playlist' ? '#e879a8' : 'rgba(255, 255, 255, 0.12)'}`,
+                                        color: spotifyTargetMode === 'playlist' ? '#e879a8' : '#94A3B8',
                                         borderRadius: '8px',
                                         padding: '8px 14px',
                                         fontSize: '0.82rem',
@@ -1499,7 +1499,7 @@ export default function SpotifySongRequestManager({
                             </div>
 
                             {spotifyTargetMode === 'queue' ? (
-                                <div style={{ fontSize: '0.8rem', color: '#34D399', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <div style={{ fontSize: '0.8rem', color: '#e879a8', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                     <CheckCircle2 size={14} /> Las canciones se agregan directamente a la cola activa de Spotify del streamer. ¡No necesitas crear ni vincular ninguna playlist, evitando problemas de permisos o playlists ajenas!
                                 </div>
                             ) : (
@@ -1525,7 +1525,7 @@ export default function SpotifySongRequestManager({
                                     onClick={handleSavePlaylist}
                                     disabled={isLoadingPlaylist}
                                     style={{
-                                        background: '#1DB954',
+                                        background: '#d9468f',
                                         color: '#000',
                                         border: 'none',
                                         borderRadius: '10px',
@@ -1571,8 +1571,8 @@ export default function SpotifySongRequestManager({
 
                 {playlistData ? (
                     <div style={{
-                        background: 'rgba(29, 185, 84, 0.08)',
-                        border: '1px solid rgba(29, 185, 84, 0.25)',
+                        background: 'rgba(255, 255, 255, 0.06)',
+                        border: '1px solid rgba(255, 255, 255, 0.06)',
                         borderRadius: '12px',
                         padding: '12px 16px',
                         display: 'flex',
@@ -1589,12 +1589,12 @@ export default function SpotifySongRequestManager({
                                     style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover' }}
                                 />
                             ) : (
-                                <div style={{ width: '48px', height: '48px', borderRadius: '8px', background: '#334155', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                <div style={{ width: '48px', height: '48px', borderRadius: '8px', background: '#1c222e', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                     <ListMusic size={22} color="#94A3B8" />
                                 </div>
                             )}
                             <div>
-                                <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#1DB954', textTransform: 'uppercase' }}>
+                                <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#d9468f', textTransform: 'uppercase' }}>
                                     ✓ Playlist Vinculada
                                 </span>
                                 <h4 style={{ margin: '1px 0', color: '#FFF', fontSize: '1rem', fontWeight: 800 }}>
@@ -1604,7 +1604,7 @@ export default function SpotifySongRequestManager({
                                     {playlistData.tracks?.total || 0} canciones en Spotify • Por {playlistData.owner?.display_name || 'Tú'}
                                 </span>
                                 {spotifyUser && playlistData.owner && playlistData.owner.id !== spotifyUser.id && !playlistData.collaborative && (
-                                    <div style={{ marginTop: '4px', fontSize: '0.73rem', color: '#F87171', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                    <div style={{ marginTop: '4px', fontSize: '0.73rem', color: '#9ca3af', display: 'flex', alignItems: 'center', gap: '4px' }}>
                                         <AlertCircle size={12} /> Esta playlist pertenece a otra cuenta y no es colaborativa. Las canciones solicitadas fallarán al agregarse si no es tuya.
                                     </div>
                                 )}
@@ -1644,10 +1644,10 @@ export default function SpotifySongRequestManager({
             {/* ============================================================= */}
             {/* 🛡️ 3. CASILLA: CÓMO CONFIGURAR SPOTIFY API (SPOTIFY PREMIUM) */}
             {/* ============================================================= */}
-            <div className="card" style={{ padding: '1.5rem 1.6rem', marginBottom: '1.5rem', background: 'rgba(15, 23, 42, 0.85)', border: '1px solid rgba(255, 255, 255, 0.1)' }}>
+            <div className="card" style={{ padding: '1.5rem 1.6rem', marginBottom: '1.5rem', background: 'var(--bg-input)', border: '1px solid rgba(255, 255, 255, 0.1)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(29, 185, 84, 0.15)', color: '#1DB954', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(255, 255, 255, 0.06)', color: '#d9468f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             <ShieldCheck size={20} />
                         </div>
                         <div>
@@ -1662,14 +1662,14 @@ export default function SpotifySongRequestManager({
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         {spotifyToken ? (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(16, 185, 129, 0.15)', padding: '5px 12px', borderRadius: '8px', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
-                                <span style={{ fontSize: '0.8rem', color: '#10B981', fontWeight: 700 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255, 255, 255, 0.06)', padding: '5px 12px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.14)' }}>
+                                <span style={{ fontSize: '0.8rem', color: '#d9468f', fontWeight: 700 }}>
                                     ✓ Conectado: {spotifyUser?.display_name || 'Spotify'}
                                 </span>
                                 <button
                                     type="button"
                                     onClick={handleLogoutSpotify}
-                                    style={{ background: 'transparent', border: 'none', color: '#EF4444', fontSize: '0.75rem', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}
+                                    style={{ background: 'transparent', border: 'none', color: '#9ca3af', fontSize: '0.75rem', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}
                                 >
                                     Desconectar
                                 </button>
@@ -1679,7 +1679,7 @@ export default function SpotifySongRequestManager({
                                 type="button"
                                 onClick={handleLoginSpotify}
                                 style={{
-                                    background: '#1DB954',
+                                    background: '#d9468f',
                                     color: '#000',
                                     border: 'none',
                                     borderRadius: '8px',
@@ -1690,7 +1690,7 @@ export default function SpotifySongRequestManager({
                                     display: 'flex',
                                     alignItems: 'center',
                                     gap: '6px',
-                                    boxShadow: '0 0 12px rgba(29, 185, 84, 0.3)'
+                                    boxShadow: '0 0 12px rgba(255, 255, 255, 0.14)'
                                 }}
                             >
                                 <Music size={15} /> Conectar Spotify
@@ -1702,8 +1702,8 @@ export default function SpotifySongRequestManager({
                             onClick={() => setShowConfigGuide(!showConfigGuide)}
                             style={{
                                 background: 'rgba(255, 255, 255, 0.08)',
-                                color: '#38BDF8',
-                                border: '1px solid rgba(56, 189, 248, 0.3)',
+                                color: '#e879a8',
+                                border: '1px solid rgba(255, 255, 255, 0.14)',
                                 borderRadius: '8px',
                                 padding: '8px 12px',
                                 fontSize: '0.8rem',
@@ -1755,32 +1755,32 @@ export default function SpotifySongRequestManager({
                 {showConfigGuide && (
                     <div style={{
                         marginTop: '1.2rem',
-                        background: 'rgba(15, 23, 42, 0.95)',
-                        border: '1px solid rgba(56, 189, 248, 0.3)',
+                        background: 'var(--bg-input)',
+                        border: '1px solid rgba(255, 255, 255, 0.14)',
                         borderRadius: '14px',
                         padding: '1.2rem 1.4rem'
                     }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#38BDF8', fontWeight: 800, fontSize: '0.95rem', marginBottom: '0.8rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#e879a8', fontWeight: 800, fontSize: '0.95rem', marginBottom: '0.8rem' }}>
                             <Info size={18} /> Guía: Cómo configurar la API de Spotify (Spotify Premium)
                         </div>
 
                         <div style={{ display: 'grid', gap: '12px', fontSize: '0.82rem', color: '#CBD5E1', lineHeight: '1.5' }}>
                             <div style={{ display: 'flex', gap: '10px' }}>
-                                <span style={{ background: '#1DB954', color: '#000', borderRadius: '50%', width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, flexShrink: 0, fontSize: '0.75rem' }}>1</span>
+                                <span style={{ background: '#d9468f', color: '#000', borderRadius: '50%', width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, flexShrink: 0, fontSize: '0.75rem' }}>1</span>
                                 <div>
-                                    <strong>Inicia sesión con tu cuenta de Spotify Premium:</strong> Ve a <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noreferrer" style={{ color: '#1DB954', textDecoration: 'underline' }}>developer.spotify.com/dashboard</a>.
+                                    <strong>Inicia sesión con tu cuenta de Spotify Premium:</strong> Ve a <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noreferrer" style={{ color: '#d9468f', textDecoration: 'underline' }}>developer.spotify.com/dashboard</a>.
                                 </div>
                             </div>
 
                             <div style={{ display: 'flex', gap: '10px' }}>
-                                <span style={{ background: '#1DB954', color: '#000', borderRadius: '50%', width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, flexShrink: 0, fontSize: '0.75rem' }}>2</span>
+                                <span style={{ background: '#d9468f', color: '#000', borderRadius: '50%', width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, flexShrink: 0, fontSize: '0.75rem' }}>2</span>
                                 <div>
                                     <strong>Crea una App:</strong> Presiona el botón <strong>"Create App"</strong>. Dale un nombre como <em>"Tokkii Stream Music"</em> y selecciona <em>"Web API"</em>.
                                 </div>
                             </div>
 
                             <div style={{ display: 'flex', gap: '10px' }}>
-                                <span style={{ background: '#1DB954', color: '#000', borderRadius: '50%', width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, flexShrink: 0, fontSize: '0.75rem' }}>3</span>
+                                <span style={{ background: '#d9468f', color: '#000', borderRadius: '50%', width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, flexShrink: 0, fontSize: '0.75rem' }}>3</span>
                                 <div style={{ width: '100%' }}>
                                     <strong>Agrega la Redirect URI exacta:</strong> En los <em>Settings</em> de tu app de Spotify, en el campo <strong>Redirect URIs</strong>, haz clic en <strong>Add</strong>, pega la siguiente URL y pulsa <strong>Save</strong> al fondo:
                                     <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
@@ -1790,11 +1790,11 @@ export default function SpotifySongRequestManager({
                                             value={currentOriginPath}
                                             style={{
                                                 flex: 1,
-                                                background: '#0f172a',
+                                                background: '#0e1117',
                                                 border: '1px solid rgba(255, 255, 255, 0.15)',
                                                 borderRadius: '6px',
                                                 padding: '6px 10px',
-                                                color: '#10B981',
+                                                color: '#d9468f',
                                                 fontSize: '0.8rem',
                                                 fontFamily: 'monospace'
                                             }}
@@ -1807,7 +1807,7 @@ export default function SpotifySongRequestManager({
                                                 setTimeout(() => setCopiedRedirect(false), 2000);
                                             }}
                                             style={{
-                                                background: copiedRedirect ? '#10B981' : 'rgba(255, 255, 255, 0.1)',
+                                                background: copiedRedirect ? '#d9468f' : 'rgba(255, 255, 255, 0.1)',
                                                 color: '#FFF',
                                                 border: 'none',
                                                 borderRadius: '6px',
@@ -1828,14 +1828,14 @@ export default function SpotifySongRequestManager({
                             </div>
 
                             <div style={{ display: 'flex', gap: '10px' }}>
-                                <span style={{ background: '#1DB954', color: '#000', borderRadius: '50%', width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, flexShrink: 0, fontSize: '0.75rem' }}>4</span>
+                                <span style={{ background: '#d9468f', color: '#000', borderRadius: '50%', width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, flexShrink: 0, fontSize: '0.75rem' }}>4</span>
                                 <div>
                                     <strong>Copia el Client ID:</strong> En la pestaña <em>Basic Information</em> o <em>Settings</em> de tu app, copia el <strong>Client ID</strong> y pégalo en la casilla de arriba.
                                 </div>
                             </div>
 
                             <div style={{ display: 'flex', gap: '10px' }}>
-                                <span style={{ background: '#1DB954', color: '#000', borderRadius: '50%', width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, flexShrink: 0, fontSize: '0.75rem' }}>5</span>
+                                <span style={{ background: '#d9468f', color: '#000', borderRadius: '50%', width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, flexShrink: 0, fontSize: '0.75rem' }}>5</span>
                                 <div>
                                     <strong>Conecta tu cuenta:</strong> Haz clic en <strong>"Conectar Spotify"</strong> y acepta los permisos. Con <strong>Spotify Premium</strong>, la música se reproducirá sin anuncios ni límites en la app de Spotify de tu PC mientras transmites en Twitch.
                                 </div>
@@ -1848,9 +1848,9 @@ export default function SpotifySongRequestManager({
             {/* ============================================================= */}
             {/* 💬 4. CASILLA: COMANDO DEL CHAT DE TWITCH */}
             {/* ============================================================= */}
-            <div className="card" style={{ padding: '1.5rem 1.6rem', marginBottom: '1.5rem', background: 'rgba(15, 23, 42, 0.85)', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
+            <div className="card" style={{ padding: '1.5rem 1.6rem', marginBottom: '1.5rem', background: 'var(--bg-input)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1rem' }}>
-                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(56, 189, 248, 0.15)', color: '#38BDF8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(255, 255, 255, 0.06)', color: '#e879a8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <Radio size={20} />
                     </div>
                     <div>
@@ -1877,8 +1877,8 @@ export default function SpotifySongRequestManager({
                                 fontWeight: 700, 
                                 fontSize: '0.95rem',
                                 letterSpacing: '0.03em',
-                                color: '#38BDF8',
-                                background: 'rgba(15, 23, 42, 0.9)'
+                                color: '#e879a8',
+                                background: 'var(--bg-input)'
                             }}
                         />
                     </div>
@@ -1886,7 +1886,7 @@ export default function SpotifySongRequestManager({
                     <button
                         type="submit"
                         style={{
-                            background: '#38BDF8',
+                            background: '#e879a8',
                             color: '#04131f',
                             border: 'none',
                             borderRadius: '10px',
@@ -1897,7 +1897,7 @@ export default function SpotifySongRequestManager({
                             display: 'flex',
                             alignItems: 'center',
                             gap: '6px',
-                            boxShadow: '0 4px 12px rgba(56, 189, 248, 0.25)'
+                            boxShadow: '0 4px 12px rgba(255, 255, 255, 0.06)'
                         }}
                     >
                         <Save size={16} /> Guardar Comando
@@ -1917,9 +1917,9 @@ export default function SpotifySongRequestManager({
                     flexWrap: 'wrap'
                 }}>
                     <div style={{ fontSize: '0.82rem', color: '#94A3B8' }}>
-                        Uso en el chat de Twitch: <strong style={{ color: '#F8FAFC', fontFamily: 'monospace', background: 'rgba(56, 189, 248, 0.15)', padding: '2px 8px', borderRadius: '6px' }}>{songRequestCommand} Bohemian Rhapsody</strong> o con enlace directo de Spotify.
+                        Uso en el chat de Twitch: <strong style={{ color: '#F8FAFC', fontFamily: 'monospace', background: 'rgba(255, 255, 255, 0.06)', padding: '2px 8px', borderRadius: '6px' }}>{songRequestCommand} Bohemian Rhapsody</strong> o con enlace directo de Spotify.
                     </div>
-                    <span style={{ fontSize: '0.75rem', color: '#10B981', fontWeight: 700 }}>
+                    <span style={{ fontSize: '0.75rem', color: '#d9468f', fontWeight: 700 }}>
                         ✓ Comando Activo: {songRequestCommand}
                     </span>
                 </div>
@@ -1928,14 +1928,14 @@ export default function SpotifySongRequestManager({
             {/* ============================================================= */}
             {/* 💬 5. CASILLA: MENSAJE DE RESPUESTA EN EL CHAT DE TWITCH */}
             {/* ============================================================= */}
-            <div className="card" style={{ padding: '1.6rem', marginBottom: '1.5rem', background: 'rgba(15, 23, 42, 0.9)', border: '1.5px solid rgba(168, 85, 247, 0.35)', boxShadow: '0 12px 30px -10px rgba(168, 85, 247, 0.15)' }}>
+            <div className="card" style={{ padding: '1.6rem', marginBottom: '1.5rem', background: 'var(--bg-input)', border: '1.5px solid rgba(217, 70, 143, 0.35)', boxShadow: '0 12px 30px -10px rgba(217, 70, 143, 0.15)' }}>
                 {/* Header */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '1.2rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                         <div style={{
                             width: '42px', height: '42px', borderRadius: '12px',
-                            background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(236, 72, 153, 0.25))',
-                            color: '#c084fc', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                            background: 'linear-gradient(135deg, rgba(217, 70, 143, 0.25), rgba(217, 70, 143, 0.25))',
+                            color: '#e879a8', display: 'flex', alignItems: 'center', justifyContent: 'center'
                         }}>
                             <MessageSquare size={22} />
                         </div>
@@ -1946,7 +1946,7 @@ export default function SpotifySongRequestManager({
                                 </h3>
                                 <span style={{
                                     fontSize: '0.68rem', fontWeight: 800, padding: '2px 8px', borderRadius: '8px',
-                                    background: 'rgba(168, 85, 247, 0.15)', color: '#c084fc', border: '1px solid rgba(168, 85, 247, 0.35)'
+                                    background: 'rgba(217, 70, 143, 0.15)', color: '#e879a8', border: '1px solid rgba(217, 70, 143, 0.35)'
                                 }}>
                                     RESPUESTA AUTOMÁTICA
                                 </span>
@@ -1992,7 +1992,7 @@ export default function SpotifySongRequestManager({
                                 style={{
                                     width: '100%',
                                     background: '#0B1120',
-                                    border: '1.5px solid rgba(168, 85, 247, 0.35)',
+                                    border: '1.5px solid rgba(217, 70, 143, 0.35)',
                                     borderRadius: '10px',
                                     padding: '12px 14px',
                                     color: '#F8FAFC',
@@ -2007,7 +2007,7 @@ export default function SpotifySongRequestManager({
                         <button
                             type="submit"
                             style={{
-                                background: savedTemplateSuccess ? '#10B981' : 'linear-gradient(135deg, #a855f7, #ec4899)',
+                                background: savedTemplateSuccess ? '#d9468f' : '#d9468f',
                                 color: '#FFF',
                                 border: 'none',
                                 borderRadius: '10px',
@@ -2020,7 +2020,7 @@ export default function SpotifySongRequestManager({
                                 gap: '8px',
                                 transition: 'all 0.2s',
                                 flexShrink: 0,
-                                boxShadow: savedTemplateSuccess ? '0 4px 12px rgba(16, 185, 129, 0.3)' : '0 4px 14px rgba(168, 85, 247, 0.35)'
+                                boxShadow: savedTemplateSuccess ? '0 4px 12px rgba(255, 255, 255, 0.14)' : '0 4px 14px rgba(217, 70, 143, 0.35)'
                             }}
                         >
                             {savedTemplateSuccess ? <Check size={16} /> : <Save size={16} />}
@@ -2034,7 +2034,7 @@ export default function SpotifySongRequestManager({
                         alignItems: 'center',
                         gap: '8px',
                         flexWrap: 'wrap',
-                        background: 'rgba(15, 23, 42, 0.6)',
+                        background: 'var(--bg-input)',
                         padding: '8px 12px',
                         borderRadius: '8px',
                         border: '1px solid rgba(255, 255, 255, 0.05)'
@@ -2052,9 +2052,9 @@ export default function SpotifySongRequestManager({
                                 type="button"
                                 onClick={() => handleInsertTag(v.tag)}
                                 style={{
-                                    background: 'rgba(168, 85, 247, 0.15)',
-                                    color: '#d8b4fe',
-                                    border: '1px solid rgba(168, 85, 247, 0.35)',
+                                    background: 'rgba(217, 70, 143, 0.15)',
+                                    color: '#e879a8',
+                                    border: '1px solid rgba(217, 70, 143, 0.35)',
                                     borderRadius: '6px',
                                     padding: '3px 8px',
                                     fontSize: '0.76rem',
@@ -2079,7 +2079,7 @@ export default function SpotifySongRequestManager({
                         background: '#0e0e10',
                         borderRadius: '10px',
                         padding: '12px 14px',
-                        border: '1px solid rgba(145, 70, 255, 0.25)',
+                        border: '1px solid rgba(217, 70, 143, 0.25)',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: '6px'
@@ -2106,7 +2106,7 @@ export default function SpotifySongRequestManager({
                         }}>
                             {/* Insignia Bot Twitch */}
                             <span style={{
-                                background: '#9146FF',
+                                background: '#d9468f',
                                 color: '#FFF',
                                 fontSize: '0.62rem',
                                 fontWeight: 900,
@@ -2119,7 +2119,7 @@ export default function SpotifySongRequestManager({
                             </span>
                             
                             {/* Nombre del Bot */}
-                            <span style={{ color: '#bf94ff', fontWeight: 800, flexShrink: 0 }}>
+                            <span style={{ color: '#e879a8', fontWeight: 800, flexShrink: 0 }}>
                                 TokkiiBot:
                             </span>
 
@@ -2138,7 +2138,7 @@ export default function SpotifySongRequestManager({
             {/* ============================================================= */}
             {/* 🎛️ 6. CASILLA: OVERLAY PARA OBS (DISEÑO MUSE DASH SIN FONDO CON COMPONENTES LIBRES) */}
             {/* ============================================================= */}
-            <div className="card" style={{ padding: '1.6rem', marginBottom: '1.5rem', background: 'rgba(15, 23, 42, 0.9)', border: '1.5px solid rgba(255, 95, 162, 0.35)', boxShadow: '0 12px 30px -10px rgba(255, 95, 162, 0.15)' }}>
+            <div className="card" style={{ padding: '1.6rem', marginBottom: '1.5rem', background: 'var(--bg-input)', border: '1.5px solid rgba(255, 95, 162, 0.35)', boxShadow: '0 12px 30px -10px rgba(255, 95, 162, 0.15)' }}>
                 {/* Header de la casilla Overlay */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '1.2rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -2196,12 +2196,12 @@ export default function SpotifySongRequestManager({
                             type="button"
                             onClick={handleCopyOverlayUrl}
                             style={{
-                                background: copiedOverlayUrl ? '#10B981' : '#38BDF8',
+                                background: copiedOverlayUrl ? '#d9468f' : '#e879a8',
                                 color: copiedOverlayUrl ? '#FFF' : '#04131f',
                                 border: 'none', borderRadius: '8px', padding: '7px 14px',
                                 fontSize: '0.8rem', fontWeight: 800, cursor: 'pointer',
                                 display: 'flex', alignItems: 'center', gap: '6px',
-                                boxShadow: '0 4px 12px rgba(56, 189, 248, 0.25)'
+                                boxShadow: '0 4px 12px rgba(255, 255, 255, 0.06)'
                             }}
                         >
                             {copiedOverlayUrl ? <Check size={14} /> : <Copy size={14} />}
@@ -2228,7 +2228,7 @@ export default function SpotifySongRequestManager({
 
                 {/* Barra de Ajuste Rápido & Presets de Posición */}
                 <div style={{
-                    background: 'rgba(15, 23, 42, 0.65)',
+                    background: 'var(--bg-input)',
                     border: '1px solid rgba(255, 255, 255, 0.08)',
                     borderRadius: '12px',
                     padding: '10px 14px',
@@ -2439,9 +2439,9 @@ export default function SpotifySongRequestManager({
                                 type="button"
                                 onClick={() => handleSetOrientation('ltr')}
                                 style={{
-                                    background: (overlayLayout.artist?.align || 'ltr') === 'ltr' ? 'rgba(56, 189, 248, 0.25)' : 'transparent',
-                                    border: `1px solid ${(overlayLayout.artist?.align || 'ltr') === 'ltr' ? '#38BDF8' : 'rgba(255,255,255,0.1)'}`,
-                                    color: (overlayLayout.artist?.align || 'ltr') === 'ltr' ? '#38BDF8' : '#94A3B8',
+                                    background: (overlayLayout.artist?.align || 'ltr') === 'ltr' ? 'rgba(255, 255, 255, 0.06)' : 'transparent',
+                                    border: `1px solid ${(overlayLayout.artist?.align || 'ltr') === 'ltr' ? '#e879a8' : 'rgba(255,255,255,0.1)'}`,
+                                    color: (overlayLayout.artist?.align || 'ltr') === 'ltr' ? '#e879a8' : '#94A3B8',
                                     borderRadius: '4px',
                                     padding: '2px 6px',
                                     fontSize: '0.72rem',
@@ -2456,9 +2456,9 @@ export default function SpotifySongRequestManager({
                                 type="button"
                                 onClick={() => handleSetOrientation('rtl')}
                                 style={{
-                                    background: overlayLayout.artist?.align === 'rtl' ? 'rgba(244, 114, 182, 0.25)' : 'transparent',
-                                    border: `1px solid ${overlayLayout.artist?.align === 'rtl' ? '#F472B6' : 'rgba(255,255,255,0.1)'}`,
-                                    color: overlayLayout.artist?.align === 'rtl' ? '#F472B6' : '#94A3B8',
+                                    background: overlayLayout.artist?.align === 'rtl' ? 'rgba(217, 70, 143, 0.25)' : 'transparent',
+                                    border: `1px solid ${overlayLayout.artist?.align === 'rtl' ? '#e879a8' : 'rgba(255,255,255,0.1)'}`,
+                                    color: overlayLayout.artist?.align === 'rtl' ? '#e879a8' : '#94A3B8',
                                     borderRadius: '4px',
                                     padding: '2px 6px',
                                     fontSize: '0.72rem',
@@ -2818,7 +2818,7 @@ export default function SpotifySongRequestManager({
             {/* ============================================================= */}
             {/* 📜 7. COLA DE CANCIONES SOLICITADAS (CON DRAG & DROP Y DELETE) */}
             {/* ============================================================= */}
-            <div className="card" style={{ padding: '1.6rem', background: 'rgba(15, 23, 42, 0.85)', border: '1px solid rgba(255, 255, 255, 0.1)' }}>
+            <div className="card" style={{ padding: '1.6rem', background: 'var(--bg-input)', border: '1px solid rgba(255, 255, 255, 0.1)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.2rem', flexWrap: 'wrap', gap: '10px' }}>
                     <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -2826,7 +2826,7 @@ export default function SpotifySongRequestManager({
                                 Lista de Canciones Solicitadas ({songQueue.length})
                             </h3>
                             {isSyncingOrder && (
-                                <span style={{ fontSize: '0.75rem', color: '#38BDF8', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <span style={{ fontSize: '0.75rem', color: '#e879a8', display: 'flex', alignItems: 'center', gap: '4px' }}>
                                     <RefreshCw size={12} className="animate-spin" /> Sincronizando con Spotify...
                                 </span>
                             )}
@@ -2842,9 +2842,9 @@ export default function SpotifySongRequestManager({
                                 type="button"
                                 onClick={handleClearAllPlaylist}
                                 style={{
-                                    background: 'rgba(239, 68, 68, 0.15)',
-                                    color: '#EF4444',
-                                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                                    background: 'rgba(255, 255, 255, 0.06)',
+                                    color: '#9ca3af',
+                                    border: '1px solid rgba(255, 255, 255, 0.14)',
                                     borderRadius: '8px',
                                     padding: '6px 12px',
                                     fontSize: '0.8rem',
@@ -2903,7 +2903,7 @@ export default function SpotifySongRequestManager({
                                 type="submit"
                                 disabled={isSearching || !spotifyToken}
                                 style={{
-                                    background: '#10B981',
+                                    background: '#d9468f',
                                     color: '#FFF',
                                     border: 'none',
                                     borderRadius: '8px',
@@ -2928,7 +2928,7 @@ export default function SpotifySongRequestManager({
                                             alignItems: 'center',
                                             justifyContent: 'space-between',
                                             padding: '6px 10px',
-                                            background: 'rgba(15, 23, 42, 0.8)',
+                                            background: 'var(--bg-input)',
                                             borderRadius: '8px',
                                             border: '1px solid rgba(255, 255, 255, 0.06)'
                                         }}
@@ -2951,9 +2951,9 @@ export default function SpotifySongRequestManager({
                                             type="button"
                                             onClick={() => handleAddManualTrack(track)}
                                             style={{
-                                                background: 'rgba(29, 185, 84, 0.2)',
-                                                color: '#1DB954',
-                                                border: '1px solid rgba(29, 185, 84, 0.4)',
+                                                background: 'rgba(255, 255, 255, 0.06)',
+                                                color: '#d9468f',
+                                                border: '1px solid rgba(255, 255, 255, 0.14)',
                                                 borderRadius: '6px',
                                                 padding: '4px 10px',
                                                 fontSize: '0.75rem',
@@ -2992,7 +2992,7 @@ export default function SpotifySongRequestManager({
                         <p style={{ margin: 0, fontSize: '0.84rem' }}>
                             Tus espectadores pueden pedir canciones en el chat de Twitch con:
                         </p>
-                        <code style={{ display: 'inline-block', marginTop: '8px', background: 'rgba(56, 189, 248, 0.15)', color: '#38BDF8', padding: '4px 12px', borderRadius: '8px', fontWeight: 700 }}>
+                        <code style={{ display: 'inline-block', marginTop: '8px', background: 'rgba(255, 255, 255, 0.06)', color: '#e879a8', padding: '4px 12px', borderRadius: '8px', fontWeight: 700 }}>
                             {songRequestCommand} [nombre o enlace de canción]
                         </code>
                     </div>
@@ -3012,14 +3012,14 @@ export default function SpotifySongRequestManager({
                                     onDragEnd={handleDragEnd}
                                     style={{
                                         background: isBeingDragged 
-                                            ? 'rgba(56, 189, 248, 0.15)' 
+                                            ? 'rgba(255, 255, 255, 0.06)' 
                                             : isDragOver 
-                                                ? 'rgba(29, 185, 84, 0.15)' 
-                                                : 'rgba(15, 23, 42, 0.75)',
+                                                ? 'rgba(255, 255, 255, 0.06)' 
+                                                : 'var(--bg-input)',
                                         border: isDragOver 
-                                            ? '1.5px dashed #1DB954' 
+                                            ? '1.5px dashed #d9468f' 
                                             : isBeingDragged 
-                                                ? '1.5px dashed #38BDF8' 
+                                                ? '1.5px dashed #e879a8' 
                                                 : '1px solid rgba(255, 255, 255, 0.07)',
                                         borderRadius: '10px',
                                         padding: '10px 14px',
@@ -3065,8 +3065,8 @@ export default function SpotifySongRequestManager({
                                                 width: '42px',
                                                 height: '42px',
                                                 borderRadius: '8px',
-                                                background: 'rgba(29, 185, 84, 0.15)',
-                                                color: '#1DB954',
+                                                background: 'rgba(255, 255, 255, 0.06)',
+                                                color: '#d9468f',
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
@@ -3086,9 +3086,9 @@ export default function SpotifySongRequestManager({
                                                     Pedida por:
                                                 </span>
                                                 <span style={{
-                                                    background: 'rgba(168, 85, 247, 0.18)',
-                                                    color: '#d8b4fe',
-                                                    border: '1px solid rgba(168, 85, 247, 0.35)',
+                                                    background: 'rgba(217, 70, 143, 0.18)',
+                                                    color: '#e879a8',
+                                                    border: '1px solid rgba(217, 70, 143, 0.35)',
                                                     borderRadius: '5px',
                                                     padding: '1px 7px',
                                                     fontSize: '0.74rem',
@@ -3151,9 +3151,9 @@ export default function SpotifySongRequestManager({
                                             onClick={() => handleRemoveSong(item)}
                                             title="Eliminar de la lista y de la playlist de Spotify"
                                             style={{
-                                                background: 'rgba(239, 68, 68, 0.12)',
-                                                border: '1px solid rgba(239, 68, 68, 0.3)',
-                                                color: '#EF4444',
+                                                background: 'rgba(255, 255, 255, 0.06)',
+                                                border: '1px solid rgba(255, 255, 255, 0.14)',
+                                                color: '#9ca3af',
                                                 borderRadius: '6px',
                                                 padding: '5px 8px',
                                                 cursor: 'pointer',
@@ -3191,9 +3191,9 @@ export default function SpotifySongRequestManager({
                     padding: '20px'
                 }}>
                     <div style={{
-                        background: 'linear-gradient(135deg, #0f172a, #1e293b)',
-                        border: '1px solid rgba(239, 68, 68, 0.4)',
-                        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 30px rgba(239, 68, 68, 0.25)',
+                        background: 'linear-gradient(135deg, #0e1117, #151922)',
+                        border: '1px solid rgba(255, 255, 255, 0.14)',
+                        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 30px rgba(255, 255, 255, 0.06)',
                         borderRadius: '20px',
                         maxWidth: '460px',
                         width: '100%',
@@ -3204,13 +3204,13 @@ export default function SpotifySongRequestManager({
                             width: '56px',
                             height: '56px',
                             borderRadius: '50%',
-                            background: 'rgba(239, 68, 68, 0.15)',
-                            color: '#EF4444',
+                            background: 'rgba(255, 255, 255, 0.06)',
+                            color: '#9ca3af',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             margin: '0 auto 1rem',
-                            boxShadow: '0 0 20px rgba(239, 68, 68, 0.3)'
+                            boxShadow: '0 0 20px rgba(255, 255, 255, 0.14)'
                         }}>
                             <Trash2 size={28} />
                         </div>
@@ -3248,7 +3248,7 @@ export default function SpotifySongRequestManager({
                                     closeConfirm();
                                 }}
                                 style={{
-                                    background: 'linear-gradient(135deg, #EF4444, #DC2626)',
+                                    background: '#d9468f',
                                     border: 'none',
                                     color: '#FFF',
                                     borderRadius: '10px',
@@ -3256,7 +3256,7 @@ export default function SpotifySongRequestManager({
                                     fontWeight: 800,
                                     fontSize: '0.88rem',
                                     cursor: 'pointer',
-                                    boxShadow: '0 0 15px rgba(239, 68, 68, 0.4)'
+                                    boxShadow: '0 0 15px rgba(255, 255, 255, 0.14)'
                                 }}
                             >
                                 {confirmModal.confirmText}

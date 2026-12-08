@@ -90,10 +90,10 @@ function EmojiPickerPopover({ onSelectEmoji, onClose }) {
                 marginBottom: '10px',
                 width: '340px',
                 maxHeight: '280px',
-                background: '#0f172a',
-                border: '1.5px solid rgba(145, 70, 255, 0.4)',
+                background: '#0e1117',
+                border: '1.5px solid rgba(217, 70, 143, 0.35)',
                 borderRadius: '14px',
-                boxShadow: '0 12px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(145, 70, 255, 0.25)',
+                boxShadow: '0 12px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(217, 70, 143, 0.25)',
                 zIndex: 1000,
                 padding: '12px',
                 display: 'flex',
@@ -102,7 +102,7 @@ function EmojiPickerPopover({ onSelectEmoji, onClose }) {
             }}
         >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '6px' }}>
-                <span style={{ fontSize: '0.8rem', color: '#A855F7', fontWeight: 700 }}>
+                <span style={{ fontSize: '0.8rem', color: '#d9468f', fontWeight: 700 }}>
                     {EMOJI_CATEGORIES[activeTab].label}
                 </span>
                 <button
@@ -127,7 +127,7 @@ function EmojiPickerPopover({ onSelectEmoji, onClose }) {
                             borderRadius: '6px',
                             border: 'none',
                             cursor: 'pointer',
-                            background: activeTab === key ? 'rgba(145, 70, 255, 0.3)' : 'rgba(255,255,255,0.05)',
+                            background: activeTab === key ? 'rgba(217, 70, 143, 0.3)' : 'rgba(255,255,255,0.05)',
                             color: activeTab === key ? '#fff' : 'var(--text-muted)',
                             whiteSpace: 'nowrap'
                         }}
@@ -166,7 +166,7 @@ function EmojiPickerPopover({ onSelectEmoji, onClose }) {
                             justifyContent: 'center',
                             transition: 'transform 0.1s, background 0.1s'
                         }}
-                        onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.2)'; e.currentTarget.style.background = 'rgba(145, 70, 255, 0.2)'; }}
+                        onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.2)'; e.currentTarget.style.background = 'rgba(217, 70, 143, 0.2)'; }}
                         onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)'; }}
                     >
                         {emoji}
@@ -528,7 +528,7 @@ export default function ScheduledMessagesManager({
             <div className="card animate-slide-down" style={{ padding: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
                 <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <MessageSquare size={28} color="#9146FF" />
+                        <MessageSquare size={28} color="#d9468f" />
                         <h2 style={{ margin: 0, fontSize: '1.6rem', color: 'var(--text-main)' }}>
                             Mensajes Programados (Bot de Twitch)
                         </h2>
@@ -545,13 +545,13 @@ export default function ScheduledMessagesManager({
                         gap: '8px',
                         padding: '8px 16px',
                         borderRadius: '30px',
-                        background: isBotConnected ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                        border: isBotConnected ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid rgba(239, 68, 68, 0.3)',
-                        color: isBotConnected ? '#22c55e' : '#ef4444',
+                        background: isBotConnected ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.06)',
+                        border: isBotConnected ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(255, 255, 255, 0.14)',
+                        color: isBotConnected ? '#d9468f' : '#9ca3af',
                         fontWeight: 700,
                         fontSize: '0.85rem'
                     }}>
-                        <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: isBotConnected ? '#22c55e' : '#ef4444', boxShadow: isBotConnected ? '0 0 10px #22c55e' : 'none' }}></span>
+                        <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: isBotConnected ? '#d9468f' : '#9ca3af', boxShadow: isBotConnected ? '0 0 10px #d9468f' : 'none' }}></span>
                         {isBotConnected ? `CONECTADO A #${botChannel.toUpperCase()}` : 'DESCONECTADO'}
                     </div>
 
@@ -563,7 +563,7 @@ export default function ScheduledMessagesManager({
             <div style={{
                 display: 'flex',
                 gap: '10px',
-                background: 'rgba(15, 23, 42, 0.65)',
+                background: 'var(--bg-input)',
                 padding: '6px',
                 borderRadius: '14px',
                 border: '1px solid rgba(255, 255, 255, 0.08)',
@@ -579,8 +579,8 @@ export default function ScheduledMessagesManager({
                         gap: '8px',
                         padding: '10px 18px',
                         borderRadius: '10px',
-                        border: activeTab === 'messages' ? '1px solid rgba(145, 70, 255, 0.5)' : '1px solid transparent',
-                        background: activeTab === 'messages' ? 'linear-gradient(135deg, rgba(145, 70, 255, 0.25), rgba(119, 44, 232, 0.18))' : 'transparent',
+                        border: activeTab === 'messages' ? '1px solid rgba(217, 70, 143, 0.35)' : '1px solid transparent',
+                        background: activeTab === 'messages' ? 'linear-gradient(135deg, rgba(217, 70, 143, 0.25), rgba(119, 44, 232, 0.18))' : 'transparent',
                         color: activeTab === 'messages' ? '#fff' : 'var(--text-muted)',
                         fontWeight: 700,
                         fontSize: '0.88rem',
@@ -588,7 +588,7 @@ export default function ScheduledMessagesManager({
                         transition: 'all 0.2s'
                     }}
                 >
-                    <MessageSquare size={16} color={activeTab === 'messages' ? '#c084fc' : 'currentColor'} />
+                    <MessageSquare size={16} color={activeTab === 'messages' ? '#e879a8' : 'currentColor'} />
                     Mensajes Programados
                 </button>
                 <button
@@ -600,8 +600,8 @@ export default function ScheduledMessagesManager({
                         gap: '8px',
                         padding: '10px 18px',
                         borderRadius: '10px',
-                        border: activeTab === 'credentials' ? '1px solid rgba(16, 185, 129, 0.5)' : '1px solid transparent',
-                        background: activeTab === 'credentials' ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.15))' : 'transparent',
+                        border: activeTab === 'credentials' ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid transparent',
+                        background: activeTab === 'credentials' ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(5, 150, 105, 0.15))' : 'transparent',
                         color: activeTab === 'credentials' ? '#fff' : 'var(--text-muted)',
                         fontWeight: 700,
                         fontSize: '0.88rem',
@@ -609,7 +609,7 @@ export default function ScheduledMessagesManager({
                         transition: 'all 0.2s'
                     }}
                 >
-                    <Key size={16} color={activeTab === 'credentials' ? '#34d399' : 'currentColor'} />
+                    <Key size={16} color={activeTab === 'credentials' ? '#e879a8' : 'currentColor'} />
                     Credenciales Bot (EmiliaMaria_exe)
                 </button>
             </div>
@@ -624,7 +624,7 @@ export default function ScheduledMessagesManager({
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
                             <div>
                                 <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <Clock size={20} color="#38bdf8" /> Mensajes Programados ({messages.filter(m => m.active).length}/{messages.length})
+                                    <Clock size={20} color="#e879a8" /> Mensajes Programados ({messages.filter(m => m.active).length}/{messages.length})
                                 </h3>
                                 <p style={{ margin: '4px 0 0 0', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
                                     Configura los mensajes periódicos que el bot enviará al chat de Twitch.
@@ -664,8 +664,8 @@ export default function ScheduledMessagesManager({
                                     <div
                                         key={msg.id}
                                         style={{
-                                            background: msg.active ? 'var(--bg-card)' : 'rgba(15, 23, 42, 0.4)',
-                                            border: msg.active ? '1px solid rgba(16, 185, 129, 0.35)' : '1px solid rgba(255, 255, 255, 0.08)',
+                                            background: msg.active ? 'var(--bg-card)' : 'var(--bg-input)',
+                                            border: msg.active ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(255, 255, 255, 0.08)',
                                             borderRadius: '14px',
                                             padding: '1.2rem 1.4rem',
                                             display: 'flex',
@@ -673,7 +673,7 @@ export default function ScheduledMessagesManager({
                                             justifyContent: 'space-between',
                                             transition: 'all 0.2s',
                                             opacity: msg.active ? 1 : 0.65,
-                                            boxShadow: msg.active ? '0 10px 30px -8px rgba(16, 185, 129, 0.15)' : 'none',
+                                            boxShadow: msg.active ? '0 10px 30px -8px rgba(255, 255, 255, 0.06)' : 'none',
                                             position: 'relative',
                                             marginBottom: '10px'
                                         }}
@@ -684,11 +684,11 @@ export default function ScheduledMessagesManager({
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                                                     <span style={{
                                                         fontSize: '0.75rem',
-                                                        background: 'rgba(16, 185, 129, 0.15)',
-                                                        border: '1px solid rgba(16, 185, 129, 0.3)',
+                                                        background: 'rgba(255, 255, 255, 0.06)',
+                                                        border: '1px solid rgba(255, 255, 255, 0.14)',
                                                         padding: '3px 8px',
                                                         borderRadius: '6px',
-                                                        color: '#10B981',
+                                                        color: '#d9468f',
                                                         fontWeight: 700,
                                                         display: 'flex',
                                                         alignItems: 'center',
@@ -699,11 +699,11 @@ export default function ScheduledMessagesManager({
 
                                                     <span style={{
                                                         fontSize: '0.75rem',
-                                                        background: 'rgba(56, 189, 248, 0.12)',
-                                                        border: '1px solid rgba(56, 189, 248, 0.3)',
+                                                        background: 'rgba(255, 255, 255, 0.06)',
+                                                        border: '1px solid rgba(255, 255, 255, 0.14)',
                                                         padding: '3px 8px',
                                                         borderRadius: '6px',
-                                                        color: '#38BDF8',
+                                                        color: '#e879a8',
                                                         fontWeight: 600,
                                                         display: 'flex',
                                                         alignItems: 'center',
@@ -731,7 +731,7 @@ export default function ScheduledMessagesManager({
                                                     }}
                                                 >
                                                     {msg.active ? (
-                                                        <ToggleRight size={28} color="#10B981" />
+                                                        <ToggleRight size={28} color="#d9468f" />
                                                     ) : (
                                                         <ToggleLeft size={28} color="#64748B" />
                                                     )}
@@ -740,7 +740,7 @@ export default function ScheduledMessagesManager({
 
                                             {/* Preview Box estilo Comandos */}
                                             <div style={{
-                                                background: 'rgba(15, 23, 42, 0.6)',
+                                                background: 'var(--bg-input)',
                                                 border: '1px solid rgba(255, 255, 255, 0.06)',
                                                 borderRadius: '8px',
                                                 padding: '10px 12px',
@@ -761,9 +761,9 @@ export default function ScheduledMessagesManager({
                                                 onClick={() => sendChatMessage(msg.text, true)}
                                                 disabled={!isBotConnected}
                                                 style={{
-                                                    background: 'rgba(16, 185, 129, 0.1)',
-                                                    color: '#10B981',
-                                                    border: '1px solid rgba(16, 185, 129, 0.25)',
+                                                    background: 'rgba(255, 255, 255, 0.06)',
+                                                    color: '#d9468f',
+                                                    border: '1px solid rgba(255, 255, 255, 0.06)',
                                                     padding: '5px 12px',
                                                     borderRadius: '6px',
                                                     fontSize: '0.78rem',
@@ -816,9 +816,9 @@ export default function ScheduledMessagesManager({
                                                     type="button"
                                                     onClick={() => handleDeleteMessage(msg.id)}
                                                     style={{
-                                                        background: 'rgba(239, 68, 68, 0.1)',
-                                                        color: '#EF4444',
-                                                        border: '1px solid rgba(239, 68, 68, 0.2)',
+                                                        background: 'rgba(255, 255, 255, 0.06)',
+                                                        color: '#9ca3af',
+                                                        border: '1px solid rgba(255, 255, 255, 0.06)',
                                                         padding: '5px 10px',
                                                         borderRadius: '6px',
                                                         fontSize: '0.78rem',
@@ -850,7 +850,7 @@ export default function ScheduledMessagesManager({
                     {/* Enviar Mensaje Rápido con Emojis */}
                     <div className="card animate-slide-down" style={{ padding: '20px', position: 'relative' }}>
                         <h4 style={{ margin: '0 0 12px 0', fontSize: '0.95rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <Send size={16} color="#EC4899" /> Enviar Mensaje Instantáneo
+                            <Send size={16} color="#d9468f" /> Enviar Mensaje Instantáneo
                         </h4>
                         <div style={{ display: 'flex', gap: '8px', position: 'relative', alignItems: 'flex-end' }}>
                             <textarea 
@@ -889,7 +889,7 @@ export default function ScheduledMessagesManager({
                                     height: '42px',
                                     minHeight: '42px',
                                     padding: '0 12px',
-                                    background: showInstantEmoji ? 'rgba(236, 72, 153, 0.25)' : 'rgba(255, 255, 255, 0.06)',
+                                    background: showInstantEmoji ? 'rgba(217, 70, 143, 0.25)' : 'rgba(255, 255, 255, 0.06)',
                                     border: '1px solid rgba(255, 255, 255, 0.12)',
                                     borderRadius: '8px',
                                     fontSize: '1.15rem',
@@ -942,12 +942,12 @@ export default function ScheduledMessagesManager({
                     </div>
 
                     {/* Enviar Anuncio Instantáneo con Emojis */}
-                    <div className="card animate-slide-down" style={{ padding: '20px', border: '1px solid rgba(145, 70, 255, 0.4)', background: 'linear-gradient(135deg, rgba(145, 70, 255, 0.08), rgba(15, 23, 42, 0.6))', position: 'relative' }}>
+                    <div className="card animate-slide-down" style={{ padding: '20px', border: '1px solid rgba(217, 70, 143, 0.35)', background: 'linear-gradient(135deg, rgba(217, 70, 143, 0.08), var(--bg-input))', position: 'relative' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                             <h4 style={{ margin: 0, fontSize: '0.95rem', color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <Megaphone size={16} color="#A855F7" /> Enviar Anuncio Destacado (/announce)
+                                <Megaphone size={16} color="#d9468f" /> Enviar Anuncio Destacado (/announce)
                             </h4>
-                            <span style={{ fontSize: '0.72rem', color: '#C084FC', fontWeight: 700, padding: '2px 8px', background: 'rgba(145, 70, 255, 0.2)', borderRadius: '12px', border: '1px solid rgba(145, 70, 255, 0.3)' }}>
+                            <span style={{ fontSize: '0.72rem', color: '#e879a8', fontWeight: 700, padding: '2px 8px', background: 'rgba(217, 70, 143, 0.2)', borderRadius: '12px', border: '1px solid rgba(217, 70, 143, 0.3)' }}>
                                 Banner Twitch
                             </span>
                         </div>
@@ -972,7 +972,7 @@ export default function ScheduledMessagesManager({
                                     }
                                 }}
                                 style={{
-                                    border: '1px solid rgba(145, 70, 255, 0.4)',
+                                    border: '1px solid rgba(217, 70, 143, 0.35)',
                                     minHeight: '42px',
                                     height: '42px',
                                     maxHeight: '180px',
@@ -992,8 +992,8 @@ export default function ScheduledMessagesManager({
                                     height: '42px',
                                     minHeight: '42px',
                                     padding: '0 12px',
-                                    background: showAnnounceEmoji ? 'rgba(145, 70, 255, 0.35)' : 'rgba(255, 255, 255, 0.06)',
-                                    border: '1px solid rgba(145, 70, 255, 0.3)',
+                                    background: showAnnounceEmoji ? 'rgba(217, 70, 143, 0.35)' : 'rgba(255, 255, 255, 0.06)',
+                                    border: '1px solid rgba(217, 70, 143, 0.3)',
                                     borderRadius: '8px',
                                     fontSize: '1.15rem',
                                     cursor: 'pointer',
@@ -1023,11 +1023,11 @@ export default function ScheduledMessagesManager({
                                     height: '42px',
                                     minHeight: '42px',
                                     padding: '0 20px',
-                                    background: 'linear-gradient(135deg, #9146FF, #772CE8)',
+                                    background: '#d9468f',
                                     color: '#fff',
                                     fontWeight: 700,
                                     borderRadius: '8px',
-                                    boxShadow: '0 4px 12px rgba(145, 70, 255, 0.35)',
+                                    boxShadow: '0 4px 12px rgba(217, 70, 143, 0.35)',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
@@ -1050,15 +1050,15 @@ export default function ScheduledMessagesManager({
                     </div>
 
                     {/* Info de Cuenta Bot */}
-                    <div className="card animate-slide-down" style={{ padding: '14px 18px', background: 'rgba(145, 70, 255, 0.05)', border: '1px solid rgba(145, 70, 255, 0.15)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div className="card animate-slide-down" style={{ padding: '14px 18px', background: 'rgba(217, 70, 143, 0.05)', border: '1px solid rgba(217, 70, 143, 0.15)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                            <ShieldCheck size={16} color="#9146FF" />
-                            <span>Canal: <strong>#{botChannel}</strong> • Bot: <strong style={{ color: '#9146FF' }}>@{botUsername}</strong></span>
+                            <ShieldCheck size={16} color="#d9468f" />
+                            <span>Canal: <strong>#{botChannel}</strong> • Bot: <strong style={{ color: '#d9468f' }}>@{botUsername}</strong></span>
                         </div>
                         <button
                             type="button"
                             onClick={() => setActiveTab('credentials')}
-                            style={{ background: 'rgba(145, 70, 255, 0.15)', border: '1px solid rgba(145, 70, 255, 0.3)', color: '#c084fc', borderRadius: '8px', padding: '5px 10px', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
+                            style={{ background: 'rgba(217, 70, 143, 0.15)', border: '1px solid rgba(217, 70, 143, 0.3)', color: '#e879a8', borderRadius: '8px', padding: '5px 10px', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
                         >
                             <Key size={13} /> Configurar Bot
                         </button>
@@ -1103,22 +1103,22 @@ export default function ScheduledMessagesManager({
                         width: '100%',
                         padding: '28px',
                         borderRadius: '16px',
-                        border: '1px solid rgba(239, 68, 68, 0.35)',
+                        border: '1px solid rgba(255, 255, 255, 0.14)',
                         background: 'linear-gradient(145deg, #111827 0%, #0b0f19 100%)',
-                        boxShadow: '0 20px 50px rgba(0,0,0,0.8), 0 0 30px rgba(239, 68, 68, 0.15)',
+                        boxShadow: '0 20px 50px rgba(0,0,0,0.8), 0 0 30px rgba(255, 255, 255, 0.06)',
                         textAlign: 'center'
                     }}>
                         <div style={{
                             width: '54px',
                             height: '54px',
                             borderRadius: '50%',
-                            background: 'rgba(239, 68, 68, 0.15)',
-                            border: '1px solid rgba(239, 68, 68, 0.3)',
+                            background: 'rgba(255, 255, 255, 0.06)',
+                            border: '1px solid rgba(255, 255, 255, 0.14)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             margin: '0 auto 16px auto',
-                            color: '#EF4444'
+                            color: '#9ca3af'
                         }}>
                             <Trash2 size={26} />
                         </div>
@@ -1157,13 +1157,13 @@ export default function ScheduledMessagesManager({
                                     flex: 1,
                                     padding: '10px 18px',
                                     borderRadius: '10px',
-                                    background: 'linear-gradient(135deg, #EF4444, #DC2626)',
+                                    background: '#d9468f',
                                     border: 'none',
                                     color: '#fff',
                                     fontSize: '0.9rem',
                                     fontWeight: 700,
                                     cursor: 'pointer',
-                                    boxShadow: '0 4px 14px rgba(239, 68, 68, 0.35)',
+                                    boxShadow: '0 4px 14px rgba(255, 255, 255, 0.14)',
                                     transition: 'all 0.2s'
                                 }}
                             >
@@ -1189,7 +1189,7 @@ export default function ScheduledMessagesManager({
                     zIndex: 9999,
                     padding: '20px'
                 }}>
-                    <div className="card animate-slide-down" onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '520px', padding: '24px', border: '1px solid rgba(145, 70, 255, 0.4)', boxShadow: '0 10px 40px rgba(0,0,0,0.8)' }}>
+                    <div className="card animate-slide-down" onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '520px', padding: '24px', border: '1px solid rgba(217, 70, 143, 0.35)', boxShadow: '0 10px 40px rgba(0,0,0,0.8)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                             <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-main)' }}>
                                 {editingMsg.id === 'new' ? 'Nuevo Mensaje Programado' : 'Editar Mensaje Programado'}
@@ -1210,7 +1210,7 @@ export default function ScheduledMessagesManager({
                                     <label className="form-label" style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>
                                         Contenido del Mensaje
                                     </label>
-                                    <span style={{ fontSize: '0.86rem', color: '#EC4899', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                    <span style={{ fontSize: '0.86rem', color: '#d9468f', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
                                         💡 Tip: Usa /announce para resaltar
                                     </span>
                                 </div>
@@ -1328,7 +1328,7 @@ export default function ScheduledMessagesManager({
                                     style={{
                                         width: 'auto',
                                         padding: '10px 24px',
-                                        background: 'linear-gradient(135deg, #EC4899, #F43F5E)',
+                                        background: '#d9468f',
                                         color: '#fff',
                                         borderRadius: '8px',
                                         fontWeight: 800,
@@ -1360,9 +1360,9 @@ export default function ScheduledMessagesManager({
                     zIndex: 9999,
                     padding: '20px'
                 }}>
-                    <div className="card animate-slide-down" style={{ width: '100%', maxWidth: '500px', padding: '28px', border: '1px solid rgba(145, 70, 255, 0.4)', boxShadow: '0 10px 40px rgba(0,0,0,0.8)' }}>
+                    <div className="card animate-slide-down" style={{ width: '100%', maxWidth: '500px', padding: '28px', border: '1px solid rgba(217, 70, 143, 0.35)', boxShadow: '0 10px 40px rgba(0,0,0,0.8)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                            <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(145, 70, 255, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9146FF' }}>
+                            <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(217, 70, 143, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#d9468f' }}>
                                 <ShieldCheck size={24} />
                             </div>
                             <div>
@@ -1395,7 +1395,7 @@ export default function ScheduledMessagesManager({
                                     href="https://twitchtokengenerator.com/quick/fXQcQ5j8Z9" 
                                     target="_blank" 
                                     rel="noopener noreferrer" 
-                                    style={{ color: '#9146FF', fontSize: '0.8rem', fontWeight: 600, textDecoration: 'underline' }}
+                                    style={{ color: '#d9468f', fontSize: '0.8rem', fontWeight: 600, textDecoration: 'underline' }}
                                 >
                                     🔑 Obtener Token en 1 clic
                                 </a>
@@ -1423,7 +1423,7 @@ export default function ScheduledMessagesManager({
                                 style={{
                                     width: 'auto',
                                     padding: '10px 24px',
-                                    background: 'linear-gradient(135deg, #9146FF, #772CE8)',
+                                    background: '#d9468f',
                                     color: '#fff',
                                     borderRadius: '8px',
                                     fontWeight: 700

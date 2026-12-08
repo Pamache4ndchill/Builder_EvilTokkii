@@ -14,9 +14,9 @@ const DEFAULT_TIERLISTS = {
 
 const TABS = [
   { id: 'genshin', label: 'Genshin Impact', color: '#e5c14f', icon: '🌟' },
-  { id: 'wuwa', label: 'Wuthering Waves', color: '#38bdf8', icon: '🌀' },
+  { id: 'wuwa', label: 'Wuthering Waves', color: '#e879a8', icon: '🌀' },
   { id: 'overwatch', label: 'Overwatch', color: '#f97316', icon: '⚔️' },
-  { id: 'dbd', label: 'Dead by Daylight', color: '#ef4444', icon: '💀' }
+  { id: 'dbd', label: 'Dead by Daylight', color: '#9ca3af', icon: '💀' }
 ];
 
 const GAME_OPTIONS = {
@@ -320,7 +320,7 @@ export default function TierlistsManager({ supabase, triggerToast }) {
                   }}
                   style={{
                     padding: '14px 16px',
-                    background: isActive ? 'linear-gradient(135deg, rgba(236, 72, 153, 0.25), rgba(168, 85, 247, 0.25))' : 'rgba(255, 255, 255, 0.03)',
+                    background: isActive ? 'linear-gradient(135deg, rgba(217, 70, 143, 0.25), rgba(217, 70, 143, 0.25))' : 'rgba(255, 255, 255, 0.03)',
                     border: isActive ? '1px solid var(--primary)' : '1px solid rgba(255, 255, 255, 0.08)',
                     color: 'var(--text-main)',
                     borderRadius: '12px',
@@ -332,7 +332,7 @@ export default function TierlistsManager({ supabase, triggerToast }) {
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     transition: 'all 0.2s ease',
-                    boxShadow: isActive ? '0 4px 15px rgba(236, 72, 153, 0.3)' : 'none'
+                    boxShadow: isActive ? '0 4px 15px rgba(217, 70, 143, 0.3)' : 'none'
                   }}
                 >
                   <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -375,7 +375,7 @@ export default function TierlistsManager({ supabase, triggerToast }) {
             <button
               type="button"
               className="btn-submit"
-              style={{ width: '100%', padding: '8px 14px', margin: 0, background: 'rgba(239, 68, 68, 0.1)', color: '#EF4444', border: '1px solid rgba(239, 68, 68, 0.2)', fontSize: '0.85rem' }}
+              style={{ width: '100%', padding: '8px 14px', margin: 0, background: 'rgba(255, 255, 255, 0.06)', color: '#9ca3af', border: '1px solid rgba(255, 255, 255, 0.06)', fontSize: '0.85rem' }}
               onClick={handleResetToDefault}
               disabled={isSaving}
             >
@@ -482,9 +482,9 @@ export default function TierlistsManager({ supabase, triggerToast }) {
                           fontWeight: 700,
                           padding: '2px 8px',
                           borderRadius: '6px',
-                          background: 'rgba(236, 72, 153, 0.15)',
-                          color: '#ec4899',
-                          border: '1px solid rgba(236, 72, 153, 0.3)'
+                          background: 'rgba(217, 70, 143, 0.15)',
+                          color: '#d9468f',
+                          border: '1px solid rgba(217, 70, 143, 0.3)'
                         }}>
                           {char.element}
                         </span>
@@ -494,9 +494,9 @@ export default function TierlistsManager({ supabase, triggerToast }) {
                           fontWeight: 700,
                           padding: '2px 8px',
                           borderRadius: '6px',
-                          background: 'rgba(56, 189, 248, 0.15)',
-                          color: '#38bdf8',
-                          border: '1px solid rgba(56, 189, 248, 0.3)'
+                          background: 'rgba(255, 255, 255, 0.06)',
+                          color: '#e879a8',
+                          border: '1px solid rgba(255, 255, 255, 0.14)'
                         }}>
                           {char.weapon}
                         </span>
@@ -527,7 +527,7 @@ export default function TierlistsManager({ supabase, triggerToast }) {
                       <button
                         type="button"
                         className="btn-submit"
-                        style={{ padding: '6px 10px', fontSize: '0.8rem', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.25)', color: '#ef4444', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                        style={{ padding: '6px 10px', fontSize: '0.8rem', background: 'rgba(255, 255, 255, 0.06)', border: '1px solid rgba(255, 255, 255, 0.06)', color: '#9ca3af', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                         onClick={() => handleDeleteCharacter(char.id, char.name)}
                         title="Eliminar personaje"
                       >
@@ -622,8 +622,8 @@ export default function TierlistsManager({ supabase, triggerToast }) {
                       alignItems: 'center',
                       gap: '6px',
                       cursor: isUploadingImage ? 'not-allowed' : 'pointer',
-                      background: 'rgba(236,72,153,0.15)',
-                      border: '1px solid rgba(236,72,153,0.35)',
+                      background: 'rgba(217, 70, 143, 0.15)',
+                      border: '1px solid rgba(217, 70, 143, 0.35)',
                       color: 'var(--primary)',
                       margin: 0
                     }}

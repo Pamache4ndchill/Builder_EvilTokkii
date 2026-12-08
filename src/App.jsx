@@ -1,14 +1,13 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Globe, Tv, Bot, Plus, Sparkles, Award, Image as ImageIcon, Type, Trash2, Send, LayoutTemplate, Newspaper, FilePlus, ChevronLeft, Bold, Italic, Underline, List, ListOrdered, RemoveFormatting, Calendar, Users, Gift, Cake, Key, Crown, ShieldCheck, CheckCircle2, Save, Lock, AlertCircle, LogOut, Copy, ChevronDown, ChevronUp, Gamepad2, MessageSquare, Play, Square, Settings, Wifi, WifiOff, Pause, SkipForward, Trophy, HelpCircle, Disc, Layers, Volume2, VolumeX, Mic, UserCheck, UserX, ExternalLink, RefreshCw, X, Loader2, Upload, Skull, Eye, EyeOff } from 'lucide-react';
 import { createClient } from '@supabase/supabase-js';
-import { deliverPackForRedemption, getLocalStatusMap, setLocalClaimStatus } from './services/tcgBridgeService';
+import { deliverPackForRedemption, getLocalStatusMap, setLocalClaimStatus, setLocalClaimMeta, getClaimMultiplierMeta } from './services/tcgBridgeService';
 import Ruleta, { RuletaSidebar, RuletaWheel } from './components/Ruleta';
 import TwitchGiveaway, { TwitchGiveawaySidebar, TwitchGiveawayMain } from './components/TwitchGiveaway';
 import TierlistsManager from './components/TierlistsManager';
 import ScheduledMessagesManager from './components/ScheduledMessagesManager';
 import SpotifySongRequestManager from './components/SpotifySongRequestManager';
 import BirthdaysManager from './components/BirthdaysManager';
-import BotCredentialsManager from './components/BotCredentialsManager';
 import ChatCommandsManager from './components/ChatCommandsManager';
 import RuletaSangrientaManager, { RuletaSangrientaOBSOverlay } from './components/RuletaSangrienta';
 import UserPermissionsManager from './components/UserPermissionsManager';
@@ -407,7 +406,7 @@ const CloudflareImageGenerator = () => {
       {!isOpen ? (
         <button 
           className="btn-submit" 
-          style={{ padding: '10px 20px', borderRadius: '50px', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 5px 20px rgba(236, 72, 153, 0.4)', width: 'auto' }}
+          style={{ padding: '10px 20px', borderRadius: '50px', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 5px 20px rgba(217, 70, 143, 0.35)', width: 'auto' }}
           onClick={() => setIsOpen(true)}
         >
           <ImageIcon size={18} /> Subidor Cloudflare R2
@@ -482,7 +481,7 @@ const CloudflareImageGenerator = () => {
             borderRadius: '50px',
             fontSize: '0.9rem',
             fontWeight: '600',
-            boxShadow: '0 10px 30px rgba(236, 72, 153, 0.3)',
+            boxShadow: '0 10px 30px rgba(217, 70, 143, 0.3)',
             zIndex: 2000,
             display: 'flex',
             alignItems: 'center',
@@ -2536,6 +2535,13 @@ function App() {
         const finalId = savedId || `es_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         if (savedId) {
           setLocalClaimStatus(savedId, initialStatus);
+          if ((rewardConfig?.packCount || 1) > 1) {
+            const subMatch = typeof eventId === 'string' ? eventId.match(/::subs=(\d+)/) : null;
+            setLocalClaimMeta(savedId, {
+              packCount: rewardConfig.packCount,
+              totalSubs: subMatch ? Number(subMatch[1]) : null
+            });
+          }
           if (initialStatus === 'entregado' && usedExtendedColumns) {
             try {
               await supabase.from('twitch_redemptions').update({ status: 'entregado' }).eq('id', savedId);
@@ -2812,8 +2818,12 @@ function App() {
                   packCount: effectiveCount
                 };
 
+                const encodedEventId = (effectiveCount > 1 || totalSubs > 1)
+                  ? `${eventUniqueId}::qty=${effectiveCount}::subs=${totalSubs}`
+                  : eventUniqueId;
+
                 await dispatchClaimDelivery({
-                  eventId: eventUniqueId,
+                  eventId: encodedEventId,
                   rewardTitle: giftSubReward.name,
                   viewerName: gifterName,
                   redeemedAt,
@@ -3631,7 +3641,11 @@ function App() {
     setDeliveringClaimId(claim.id);
     try {
       const rewardToDeliver = normalizeRewardName(claim.reward_name) || selectedRewardName || 'GoodTokkii Pack X1';
-      const config = getRewardSettings(rewardToDeliver);
+      const baseConfig = getRewardSettings(rewardToDeliver);
+      const claimMeta = getClaimMultiplierMeta(claim);
+      const config = claimMeta?.packCount > 1
+        ? { ...baseConfig, packCount: claimMeta.packCount }
+        : baseConfig;
       const result = await deliverPackForRedemption(claim.username, rewardToDeliver, config);
       if (result.delivered) {
         setLocalClaimStatus(claim.id, 'entregado');
@@ -4842,7 +4856,6 @@ function App() {
 
   return (
     <div className="app-layout">
-      {view === 'create' && <CloudflareImageGenerator />}
       
       {toast.show && (
         <div 
@@ -4859,7 +4872,7 @@ function App() {
             borderRadius: '24px',
             fontSize: '1.3rem',
             fontWeight: '700',
-            boxShadow: '0 20px 80px rgba(0,0,0,0.9), 0 0 30px rgba(168, 85, 247, 0.3)',
+            boxShadow: '0 20px 80px rgba(0,0,0,0.9), 0 0 30px rgba(217, 70, 143, 0.3)',
             zIndex: 6000,
             display: 'flex',
             flexDirection: 'column',
@@ -4880,7 +4893,7 @@ function App() {
             borderRadius: '50px',
             fontSize: '0.9rem',
             fontWeight: '600',
-            boxShadow: '0 10px 30px rgba(236, 72, 153, 0.3)',
+            boxShadow: '0 10px 30px rgba(217, 70, 143, 0.3)',
             zIndex: 3000,
             display: 'flex',
             alignItems: 'center',
@@ -4888,7 +4901,7 @@ function App() {
           }}
         >
           {toast.type === 'center' && (
-            <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: 'rgba(168, 85, 247, 0.1)', color: '#A855F7', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '5px' }}>
+            <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: 'rgba(217, 70, 143, 0.1)', color: '#d9468f', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '5px' }}>
                <Save size={36} />
             </div>
           )}
@@ -4916,7 +4929,7 @@ function App() {
               width: '100%', 
               maxWidth: '600px', 
               padding: '2.5rem', 
-              border: '1px solid rgba(168, 85, 247, 0.3)',
+              border: '1px solid rgba(217, 70, 143, 0.3)',
               boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
               margin: '0 20px',
               textAlign: 'left',
@@ -5128,7 +5141,7 @@ function App() {
                           copy.data.answerIndex = oIdx;
                           setEditingMinigameItem(copy);
                         }}
-                        style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#4ADE80' }}
+                        style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#e879a8' }}
                         title="Marcar como respuesta correcta"
                       />
                       <input 
@@ -5194,12 +5207,12 @@ function App() {
               maxWidth: '400px', 
               padding: '2rem', 
               textAlign: 'center',
-              border: '1px solid rgba(168, 85, 247, 0.3)',
+              border: '1px solid rgba(217, 70, 143, 0.3)',
               boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
               margin: '0 20px'
             }}
           >
-            <div className="login-logo" style={{ background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', marginBottom: '1.5rem' }}>
+            <div className="login-logo" style={{ background: 'rgba(255, 255, 255, 0.06)', color: '#9ca3af', marginBottom: '1.5rem' }}>
               <Trash2 size={32} />
             </div>
             <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--text-main)' }}>¿Estás seguro?</h2>
@@ -5217,7 +5230,7 @@ function App() {
               </button>
               <button 
                 className="btn-submit" 
-                style={{ background: '#ef4444', color: 'white' }}
+                style={{ background: '#9ca3af', color: 'white' }}
                 onClick={confirmModal.onConfirm}
               >
                 Eliminar
@@ -5246,7 +5259,7 @@ function App() {
               width: '100%', 
               maxWidth: '500px', 
               padding: '2rem', 
-              border: '1px solid rgba(168, 85, 247, 0.3)',
+              border: '1px solid rgba(217, 70, 143, 0.3)',
               boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
               margin: '0 20px',
               textAlign: 'left'
@@ -5305,7 +5318,7 @@ function App() {
               {editingMsg.id !== 'new' && (
                 <button 
                   className="btn-submit" 
-                  style={{ background: '#ef4444', color: 'white', flex: 1 }}
+                  style={{ background: '#9ca3af', color: 'white', flex: 1 }}
                   onClick={() => {
                     setScheduledMessages(scheduledMessages.filter(m => m.id !== editingMsg.id));
                     setEditingMsg(null);
@@ -5367,7 +5380,7 @@ function App() {
               width: '100%', 
               maxWidth: '500px', 
               padding: '2rem', 
-              border: '1px solid rgba(168, 85, 247, 0.3)',
+              border: '1px solid rgba(217, 70, 143, 0.3)',
               boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
               margin: '0 20px',
               textAlign: 'left'
@@ -5447,16 +5460,16 @@ function App() {
         <aside className="sidebar animate-slide-down">
           <div className="sidebar-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Gift size={24} color="#3B82F6" />
+              <Gift size={24} color="#d9468f" />
               <h2 style={{ 
                 whiteSpace: 'nowrap', 
                 fontSize: '1.1rem', 
                 margin: 0,
-                color: '#3B82F6',
+                color: '#d9468f',
                 background: 'none',
-                WebkitTextFillColor: '#3B82F6',
+                WebkitTextFillColor: '#d9468f',
                 WebkitBackgroundClip: 'initial',
-                textShadow: '0 0 12px rgba(59, 130, 246, 0.6)'
+                textShadow: '0 0 12px rgba(255, 255, 255, 0.14)'
               }}>
                 Sorteo en Vivo
               </h2>
@@ -5608,7 +5621,7 @@ function App() {
                       <div className="news-item-date" style={{ textTransform: 'capitalize', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                         <div>
                           {view === 'view_twitch' ? (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#A855F7', fontWeight: 600 }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#d9468f', fontWeight: 600 }}>
                               <Gift size={12} /> {(twitchList || []).filter(t => normalizeRewardName(t.reward_name) === normalizeRewardName(item.id)).length} reclamos
                             </span>
                           ) : (item.tipo || 'Objeto')} 
@@ -5622,9 +5635,9 @@ function App() {
                               fontSize: '0.7rem',
                               fontWeight: 'bold',
                               textTransform: 'uppercase',
-                              backgroundColor: item.tipo === 'sorteo' ? 'rgba(168, 85, 247, 0.2)' : 'rgba(59, 130, 246, 0.2)',
-                              color: item.tipo === 'sorteo' ? '#e9d5ff' : '#bfdbfe',
-                              border: item.tipo === 'sorteo' ? '1px solid rgba(168, 85, 247, 0.4)' : '1px solid rgba(59, 130, 246, 0.4)'
+                              backgroundColor: item.tipo === 'sorteo' ? 'rgba(217, 70, 143, 0.2)' : 'rgba(255, 255, 255, 0.06)',
+                              color: item.tipo === 'sorteo' ? '#e879a8' : '#bfdbfe',
+                              border: item.tipo === 'sorteo' ? '1px solid rgba(217, 70, 143, 0.35)' : '1px solid rgba(255, 255, 255, 0.14)'
                             }}>
                               {item.tipo}
                             </span>
@@ -5635,9 +5648,9 @@ function App() {
                                 fontSize: '0.7rem',
                                 fontWeight: 'bold',
                                 textTransform: 'uppercase',
-                                backgroundColor: 'rgba(239, 68, 68, 0.2)',
-                                color: '#fca5a5',
-                                border: '1px solid rgba(239, 68, 68, 0.4)'
+                                backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                                color: '#9ca3af',
+                                border: '1px solid rgba(255, 255, 255, 0.14)'
                               }}>
                                 Terminado
                               </span>
@@ -5656,273 +5669,306 @@ function App() {
 
       {/* MAIN CONTENT ZONE */}
       <main className="main-area">
-        {view === 'home' ? (
-          <div className="home-view animate-slide-down">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h1 className="home-header-title">Builder de EvilTokkii</h1>
-              <button 
-                onClick={handleLogout}
-                style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem' }}
-                title="Cerrar Sesión"
-              >
-                <LogOut size={18} /> Salir ({sessionUsername})
-              </button>
-            </div>
-            <p className="home-header-subtitle">
-              Gestiona el contenido estructurado de la web, Bot y contenido para Twitch. Bienvenidos y usar con mucha responsabilidad.
-            </p>
-            
-            {isPamacheAdmin && (
+        {/* UNIFIED MINIMAL TOPBAR */}
+        <header className="builder-topbar">
+          <div className="builder-topbar-left">
+            <button
+              type="button"
+              className="builder-brand-btn"
+              onClick={() => {
+                setView('home');
+                setSelectedEventId(null);
+                setSelectedRewardName(null);
+              }}
+              title="Ir al Inicio del Builder"
+            >
+              <span className="builder-brand-dot" />
+              <span>EvilTokkii Builder</span>
+            </button>
+            {view !== 'home' && (
               <>
-                <h2 className="section-title" style={{ marginTop: '2rem', marginBottom: '1.2rem', color: '#F59E0B', fontSize: '1.4rem', fontWeight: 600, borderBottom: '1px solid rgba(245, 158, 11, 0.2)', paddingBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Crown size={22} color="#F59E0B" /> Panel de Superadministrador (Pamache)
-                </h2>
-                <div className="dashboard-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)', gap: '1.5rem', marginBottom: '2.5rem' }}>
-                  
-                  {/* Pendientes de Autorización */}
-                  <div 
-                    className="dashboard-card theme-amber" 
-                    onClick={() => restrictedNavigate('view_pending_authorizations', 'user_permissions')}
-                    style={{ position: 'relative' }}
-                  >
-                    {pendingUsersCount > 0 && (
-                      <span style={{
-                        position: 'absolute',
-                        top: '12px',
-                        right: '12px',
-                        background: '#EF4444',
-                        color: '#FFF',
-                        fontSize: '0.75rem',
-                        fontWeight: 800,
-                        padding: '3px 10px',
-                        borderRadius: '20px',
-                        boxShadow: '0 0 12px rgba(239, 68, 68, 0.6)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '4px'
-                      }}>
-                        <AlertCircle size={12} /> {pendingUsersCount} {pendingUsersCount === 1 ? 'Pendiente' : 'Pendientes'}
-                      </span>
-                    )}
-                    <div className="icon-bg" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#F59E0B' }}>
-                      <UserCheck size={26} />
-                    </div>
-                    <div className="dashboard-card-info">
-                      <h3 style={{ color: '#F59E0B' }}>Pendientes de Autorización</h3>
-                      <p>Revisa, aprueba o rechaza solicitudes de nuevos usuarios registrados en el Builder con 1 solo clic.</p>
-                    </div>
-                  </div>
-
-                  {/* Gestión de Permisos */}
-                  <div 
-                    className="dashboard-card theme-amber" 
-                    onClick={() => restrictedNavigate('view_user_permissions', 'user_permissions')}
-                  >
-                    <div className="icon-bg" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#F59E0B' }}>
-                      <ShieldCheck size={26} />
-                    </div>
-                    <div className="dashboard-card-info">
-                      <h3 style={{ color: '#F59E0B' }}>Gestión de Permisos</h3>
-                      <p>Activa o desactiva casillas del Builder para cada usuario con interruptores On/Off sin entrar a Supabase.</p>
-                    </div>
-                  </div>
-                </div>
+                <span className="builder-breadcrumb-sep">/</span>
+                <span className="builder-breadcrumb-current">
+                  {({
+                    view_pending_authorizations: 'Pendientes de Autorización',
+                    view_user_permissions: 'Gestión de Permisos',
+                    view_birthdays: 'Cumpleaños',
+                    view_scheduled_messages: 'Mensajes Programados',
+                    view_commands: 'Comandos del Chat',
+                    create_content_item: 'Crear Sorteo o Evento',
+                    view_participations: 'Gestionar Participaciones',
+                    view_most_streamed: 'Lo más Streameable',
+                    view_minijuegos: 'Minijuegos',
+                    view_tierlists: 'Contenido Tierlists',
+                    view_ruleta_sangrienta: 'Ruleta Sangrienta',
+                    view_ruleta: 'Ruleta de Sorteos',
+                    view_twitch_giveaway: 'Sorteo en Vivo (Chat)',
+                    view_twitch: 'Inscripciones por Canje',
+                    view_song_request: 'Song Request',
+                  })[view] || 'Panel'}
+                </span>
               </>
             )}
+          </div>
 
-            {/* 1. SECCIÓN: BOT PARA TWITCH (Verde #10B981) */}
-            <h2 className="section-title" style={{ marginTop: '2rem', marginBottom: '1.2rem', color: '#10B981', fontSize: '1.4rem', fontWeight: 600, borderBottom: '1px solid rgba(16, 185, 129, 0.2)', paddingBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Bot size={22} color="#10B981" /> Bot para Twitch
-            </h2>
-            <div className="dashboard-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)', marginBottom: '2.5rem', gap: '1.2rem' }}>
-              
-              {/* Cumpleaños */}
-              <div 
-                className={`dashboard-card theme-green ${!hasAccess('birthdays') ? 'restricted' : ''}`} 
-                onClick={() => restrictedNavigate('view_birthdays', 'birthdays')}
-              >
-                <div className="icon-bg" style={{ background: hasAccess('birthdays') ? 'rgba(16, 185, 129, 0.12)' : 'rgba(15, 23, 42, 0.5)', color: '#10B981' }}>
-                  <Cake size={26} color="#10B981" />
-                </div>
-                <div className="dashboard-card-info">
-                  <h3 style={{ color: 'var(--text-main)' }}>Cumpleaños</h3>
-                  <p>Registra fechas de cumpleaños de viewers y programa felicitaciones automáticas en el chat.</p>
-                </div>
-              </div>
+          <div className="builder-topbar-right">
+            <span className={`topbar-status-pill ${isBotConnected ? 'online' : ''}`} title="Estado del Bot de Twitch">
+              <span className="topbar-status-dot" />
+              {isBotConnected ? 'Bot Online' : 'Bot Offline'}
+            </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="topbar-logout-btn"
+              title="Cerrar Sesión"
+            >
+              <LogOut size={15} />
+              <span>{sessionUsername}</span>
+            </button>
+          </div>
+        </header>
 
-              {/* Mensajes Programados */}
-              <div 
-                className={`dashboard-card theme-green ${!hasAccess('scheduled_messages') ? 'restricted' : ''}`} 
-                onClick={() => restrictedNavigate('view_scheduled_messages', 'scheduled_messages')}
-              >
-                <div className="icon-bg" style={{ background: hasAccess('scheduled_messages') ? 'rgba(16, 185, 129, 0.12)' : 'rgba(15, 23, 42, 0.5)', color: '#10B981' }}>
-                  <MessageSquare size={26} color="#10B981" />
-                </div>
-                <div className="dashboard-card-info">
-                  <h3 style={{ color: 'var(--text-main)' }}>Mensajes programados</h3>
-                  <p>Programa mensajes automatizados periódicos para el chat de Twitch de EvilTokkii.</p>
-                </div>
-              </div>
-
-              {/* Comandos del Chat */}
-              <div 
-                className={`dashboard-card theme-green ${!hasAccess('commands') ? 'restricted' : ''}`} 
-                onClick={() => restrictedNavigate('view_commands', 'commands')}
-              >
-                <div className="icon-bg" style={{ background: hasAccess('commands') ? 'rgba(16, 185, 129, 0.12)' : 'rgba(15, 23, 42, 0.5)', color: '#10B981' }}>
-                  <Settings size={26} color="#10B981" />
-                </div>
-                <div className="dashboard-card-info">
-                  <h3 style={{ color: 'var(--text-main)' }}>Comandos del Chat</h3>
-                  <p>Crea comandos personalizados y plantillas interactivas (ej: versus/peleas) para el chat.</p>
-                </div>
-              </div>
-
+        {view === 'home' ? (
+          <div className="home-view animate-slide-down">
+            <div className="home-hero">
+              <h1 className="home-header-title">Panel de Control</h1>
+              <p className="home-header-subtitle">
+                Gestiona el contenido de la web, el Bot y las herramientas de Twitch desde un solo lugar.
+              </p>
             </div>
 
-            {/* 2. SECCIÓN: HERRAMIENTAS DE LA WEB (Rosa #EC4899) */}
-            <h2 className="section-title" style={{ marginTop: '1.5rem', marginBottom: '1.2rem', color: '#EC4899', fontSize: '1.4rem', fontWeight: 600, borderBottom: '1px solid rgba(236, 72, 153, 0.2)', paddingBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Globe size={22} color="#EC4899" /> Herramientas de la Web
-            </h2>
-            <div className="dashboard-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)', marginBottom: '2.5rem', gap: '1.2rem' }}>
-              <div 
-                className={`dashboard-card theme-pink ${!hasAccess('events_and_giveaways') ? 'restricted' : ''}`} 
-                onClick={() => restrictedNavigate('create_content_item', 'events_and_giveaways')}
-              >
-                <div className="icon-bg" style={{ background: hasAccess('events_and_giveaways') ? 'rgba(236, 72, 153, 0.12)' : 'rgba(15, 23, 42, 0.5)', color: '#EC4899' }}>
-                  <Calendar size={26} color="#EC4899" />
+            {isPamacheAdmin && (
+              <section className="dashboard-section-group">
+                <h2 className="section-title">
+                  <Crown size={15} /> Panel de Superadministrador
+                </h2>
+                <div className="dashboard-grid" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+                  <div
+                    className="dashboard-card"
+                    onClick={() => restrictedNavigate('view_pending_authorizations', 'user_permissions')}
+                  >
+                    {pendingUsersCount > 0 && (
+                      <span className="pending-badge-pill">
+                        <AlertCircle size={11} /> {pendingUsersCount} {pendingUsersCount === 1 ? 'Pendiente' : 'Pendientes'}
+                      </span>
+                    )}
+                    <div className="icon-bg">
+                      <UserCheck size={20} />
+                    </div>
+                    <div className="dashboard-card-info">
+                      <h3>Pendientes de Autorización</h3>
+                      <p>Revisa, aprueba o rechaza solicitudes de nuevos usuarios registrados.</p>
+                    </div>
+                  </div>
+
+                  <div
+                    className="dashboard-card"
+                    onClick={() => restrictedNavigate('view_user_permissions', 'user_permissions')}
+                  >
+                    <div className="icon-bg">
+                      <ShieldCheck size={20} />
+                    </div>
+                    <div className="dashboard-card-info">
+                      <h3>Gestión de Permisos</h3>
+                      <p>Activa o desactiva accesos por usuario con interruptores rápidos.</p>
+                    </div>
+                  </div>
                 </div>
-                <div className="dashboard-card-info">
-                  <h3>Crear Sorteo o Evento</h3>
-                  <p>Configura sorteos y eventos interactivos en un creador unificado con normas, premios y fechas.</p>
+              </section>
+            )}
+
+            {/* 1. SECCIÓN: BOT PARA TWITCH */}
+            <section className="dashboard-section-group">
+              <h2 className="section-title">
+                <Bot size={15} /> Bot para Twitch
+              </h2>
+              <div className="dashboard-grid">
+                <div
+                  className={`dashboard-card ${!hasAccess('birthdays') ? 'restricted' : ''}`}
+                  onClick={() => restrictedNavigate('view_birthdays', 'birthdays')}
+                >
+                  <div className="icon-bg">
+                    <Cake size={20} />
+                  </div>
+                  <div className="dashboard-card-info">
+                    <h3>Cumpleaños</h3>
+                    <p>Registra fechas y programa felicitaciones automáticas en el chat.</p>
+                  </div>
+                </div>
+
+                <div
+                  className={`dashboard-card ${!hasAccess('scheduled_messages') ? 'restricted' : ''}`}
+                  onClick={() => restrictedNavigate('view_scheduled_messages', 'scheduled_messages')}
+                >
+                  <div className="icon-bg">
+                    <MessageSquare size={20} />
+                  </div>
+                  <div className="dashboard-card-info">
+                    <h3>Mensajes programados</h3>
+                    <p>Programa mensajes periódicos y credenciales del Bot de Twitch.</p>
+                  </div>
+                </div>
+
+                <div
+                  className={`dashboard-card ${!hasAccess('commands') ? 'restricted' : ''}`}
+                  onClick={() => restrictedNavigate('view_commands', 'commands')}
+                >
+                  <div className="icon-bg">
+                    <Settings size={20} />
+                  </div>
+                  <div className="dashboard-card-info">
+                    <h3>Comandos del Chat</h3>
+                    <p>Crea comandos personalizados y plantillas interactivas para el chat.</p>
+                  </div>
                 </div>
               </div>
+            </section>
 
-              <div 
-                className={`dashboard-card theme-pink ${!hasAccess('participations') ? 'restricted' : ''}`} 
-                onClick={() => restrictedNavigate('view_participations', 'participations')}
-              >
-                <div className="icon-bg" style={{ background: hasAccess('participations') ? 'rgba(236, 72, 153, 0.12)' : 'rgba(15, 23, 42, 0.5)', color: '#EC4899' }}>
-                  <Users size={26} color="#EC4899" />
+            {/* 2. SECCIÓN: HERRAMIENTAS DE LA WEB */}
+            <section className="dashboard-section-group">
+              <h2 className="section-title">
+                <Globe size={15} /> Herramientas de la Web
+              </h2>
+              <div className="dashboard-grid">
+                <div
+                  className={`dashboard-card ${!hasAccess('events_and_giveaways') ? 'restricted' : ''}`}
+                  onClick={() => restrictedNavigate('create_content_item', 'events_and_giveaways')}
+                >
+                  <div className="icon-bg">
+                    <Calendar size={20} />
+                  </div>
+                  <div className="dashboard-card-info">
+                    <h3>Crear Sorteo o Evento</h3>
+                    <p>Configura sorteos y eventos con normas, premios y fechas.</p>
+                  </div>
                 </div>
-                <div className="dashboard-card-info">
-                  <h3>Gestionar Participaciones</h3>
-                  <p>Revisa y gestiona los usuarios inscritos a los diferentes eventos y sorteos activos.</p>
+
+                <div
+                  className={`dashboard-card ${!hasAccess('participations') ? 'restricted' : ''}`}
+                  onClick={() => restrictedNavigate('view_participations', 'participations')}
+                >
+                  <div className="icon-bg">
+                    <Users size={20} />
+                  </div>
+                  <div className="dashboard-card-info">
+                    <h3>Gestionar Participaciones</h3>
+                    <p>Revisa y administra los inscritos a los eventos y sorteos activos.</p>
+                  </div>
+                </div>
+
+                <div
+                  className={`dashboard-card ${!hasAccess('most_streamed') ? 'restricted' : ''}`}
+                  onClick={() => restrictedNavigate('view_most_streamed', 'most_streamed')}
+                >
+                  <div className="icon-bg">
+                    <Gamepad2 size={20} />
+                  </div>
+                  <div className="dashboard-card-info">
+                    <h3>Lo más Streameable</h3>
+                    <p>Administra los 6 juegos destacados que aparecen en el inicio.</p>
+                  </div>
+                </div>
+
+                <div
+                  className={`dashboard-card ${!hasAccess('minigames') ? 'restricted' : ''}`}
+                  onClick={() => restrictedNavigate('view_minijuegos', 'minigames')}
+                >
+                  <div className="icon-bg">
+                    <Gamepad2 size={20} />
+                  </div>
+                  <div className="dashboard-card-info">
+                    <h3>Minijuegos</h3>
+                    <p>Visualiza y edita el banco de preguntas, perks y palabras.</p>
+                  </div>
+                </div>
+
+                <div
+                  className={`dashboard-card ${!hasAccess('tierlists') ? 'restricted' : ''}`}
+                  onClick={() => restrictedNavigate('view_tierlists', 'tierlists')}
+                >
+                  <div className="icon-bg">
+                    <Layers size={20} />
+                  </div>
+                  <div className="dashboard-card-info">
+                    <h3>Contenido Tierlists</h3>
+                    <p>Añade y actualiza personajes e imágenes en las 4 Tierlists.</p>
+                  </div>
+                </div>
+
+                <div
+                  className={`dashboard-card ${!hasAccess('ruleta_sangrienta') ? 'restricted' : ''}`}
+                  onClick={() => restrictedNavigate('view_ruleta_sangrienta', 'ruleta_sangrienta')}
+                >
+                  <div className="icon-bg">
+                    <Skull size={20} />
+                  </div>
+                  <div className="dashboard-card-info">
+                    <h3>Ruleta Sangrienta</h3>
+                    <p>Doble ruleta temática con overlay transparente 1920×1080 para OBS.</p>
+                  </div>
                 </div>
               </div>
+            </section>
 
-              <div 
-                className={`dashboard-card theme-pink ${!hasAccess('most_streamed') ? 'restricted' : ''}`} 
-                onClick={() => restrictedNavigate('view_most_streamed', 'most_streamed')}
-              >
-                <div className="icon-bg" style={{ background: hasAccess('most_streamed') ? 'rgba(236, 72, 153, 0.12)' : 'rgba(15, 23, 42, 0.5)', color: '#EC4899' }}>
-                  <Gamepad2 size={26} color="#EC4899" />
+            {/* 3. SECCIÓN: HERRAMIENTAS TWITCH */}
+            <section className="dashboard-section-group">
+              <h2 className="section-title">
+                <Tv size={15} /> Herramientas Twitch
+              </h2>
+              <div className="dashboard-grid">
+                <div
+                  className={`dashboard-card ${!hasAccess('ruleta') ? 'restricted' : ''}`}
+                  onClick={() => restrictedNavigate('view_ruleta', 'ruleta')}
+                >
+                  <div className="icon-bg">
+                    <Disc size={20} />
+                  </div>
+                  <div className="dashboard-card-info">
+                    <h3>Ruleta de Sorteos</h3>
+                    <p>Ruleta animada personalizable para sorteos en directo.</p>
+                  </div>
                 </div>
-                <div className="dashboard-card-info">
-                  <h3 style={{ color: 'var(--text-main)' }}>Lo mas Streameable</h3>
-                  <p>Gestiona los 6 juegos destacados que aparecen en la sección principal de la web.</p>
+
+                <div
+                  className={`dashboard-card ${!hasAccess('twitch_giveaway') ? 'restricted' : ''}`}
+                  onClick={() => restrictedNavigate('view_twitch_giveaway', 'twitch_giveaway')}
+                >
+                  <div className="icon-bg">
+                    <Gift size={20} />
+                  </div>
+                  <div className="dashboard-card-info">
+                    <h3>Sorteo en Vivo (Chat)</h3>
+                    <p>Escucha el chat en tiempo real por palabra clave para sortear.</p>
+                  </div>
+                </div>
+
+                <div
+                  className={`dashboard-card ${!hasAccess('twitch') ? 'restricted' : ''}`}
+                  onClick={() => restrictedNavigate('view_twitch', 'twitch')}
+                >
+                  <div className="icon-bg">
+                    <LayoutTemplate size={20} />
+                  </div>
+                  <div className="dashboard-card-info">
+                    <h3>Inscripciones por canje</h3>
+                    <p>Monitorea canjes de puntos de canal y credenciales de EvilTokkii.</p>
+                  </div>
+                </div>
+
+                <div
+                  className={`dashboard-card ${!hasAccess('song_request') ? 'restricted' : ''}`}
+                  onClick={() => restrictedNavigate('view_song_request', 'song_request')}
+                >
+                  <div className="icon-bg">
+                    <Play size={20} />
+                  </div>
+                  <div className="dashboard-card-info">
+                    <h3>Song Request</h3>
+                    <p>Gestiona la cola de canciones pedidas por el chat y su overlay.</p>
+                  </div>
                 </div>
               </div>
-
-              <div 
-                className={`dashboard-card theme-pink ${!hasAccess('minigames') ? 'restricted' : ''}`} 
-                onClick={() => restrictedNavigate('view_minijuegos', 'minigames')}
-              >
-                <div className="icon-bg" style={{ background: hasAccess('minigames') ? 'rgba(236, 72, 153, 0.12)' : 'rgba(15, 23, 42, 0.5)', color: '#EC4899' }}>
-                  <Gamepad2 size={26} color="#EC4899" />
-                </div>
-                <div className="dashboard-card-info">
-                  <h3 style={{ color: 'var(--text-main)' }}>Minijuegos</h3>
-                  <p>Visualiza y edita manualmente el banco de preguntas, perks y palabras de todas las dinámicas.</p>
-                </div>
-              </div>
-
-              <div 
-                className={`dashboard-card theme-pink ${!hasAccess('tierlists') ? 'restricted' : ''}`} 
-                onClick={() => restrictedNavigate('view_tierlists', 'tierlists')}
-              >
-                <div className="icon-bg" style={{ background: hasAccess('tierlists') ? 'rgba(236, 72, 153, 0.12)' : 'rgba(15, 23, 42, 0.5)', color: '#EC4899' }}>
-                  <Layers size={26} color="#EC4899" />
-                </div>
-                <div className="dashboard-card-info">
-                  <h3 style={{ color: 'var(--text-main)' }}>Contenido Tierlists</h3>
-                  <p>Gestiona, añade y actualiza personajes e imágenes en las 4 Tierlists oficiales de la web.</p>
-                </div>
-              </div>
-
-              <div 
-                className={`dashboard-card theme-pink ${!hasAccess('ruleta_sangrienta') ? 'restricted' : ''}`} 
-                onClick={() => restrictedNavigate('view_ruleta_sangrienta', 'ruleta_sangrienta')}
-              >
-                <div className="icon-bg" style={{ background: hasAccess('ruleta_sangrienta') ? 'rgba(244, 114, 182, 0.15)' : 'rgba(15, 23, 42, 0.5)', color: '#F472B6' }}>
-                  <Skull size={26} color="#F472B6" />
-                </div>
-                <div className="dashboard-card-info">
-                  <h3 style={{ color: 'var(--text-main)' }}>Ruleta Sangrienta</h3>
-                  <p>Doble ruleta temática con overlay transparente 1920x1080 para OBS y gestión de participantes.</p>
-                </div>
-              </div>
-            </div>
-
-            {/* 3. SECCIÓN: HERRAMIENTAS TWITCH (Celeste #38BDF8) */}
-            <h2 className="section-title" style={{ marginTop: '2.5rem', marginBottom: '1.2rem', color: '#38BDF8', fontSize: '1.4rem', fontWeight: 600, borderBottom: '1px solid rgba(56, 189, 248, 0.2)', paddingBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Tv size={22} color="#38BDF8" /> Herramientas Twitch
-            </h2>
-            <div className="dashboard-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)', gap: '1.2rem' }}>
-              <div 
-                className={`dashboard-card theme-cyan ${!hasAccess('ruleta') ? 'restricted' : ''}`} 
-                onClick={() => restrictedNavigate('view_ruleta', 'ruleta')}
-              >
-                <div className="icon-bg" style={{ background: hasAccess('ruleta') ? 'rgba(56, 189, 248, 0.12)' : 'rgba(15, 23, 42, 0.5)', color: '#38BDF8' }}>
-                  <Disc size={26} color="#38BDF8" />
-                </div>
-                <div className="dashboard-card-info">
-                  <h3 style={{ color: 'var(--text-main)' }}>Ruleta de Sorteos</h3>
-                  <p>Girador de ruleta animada personalizable para realizar sorteos en directo.</p>
-                </div>
-              </div>
-
-              <div 
-                className={`dashboard-card theme-cyan ${!hasAccess('twitch_giveaway') ? 'restricted' : ''}`} 
-                onClick={() => restrictedNavigate('view_twitch_giveaway', 'twitch_giveaway')}
-              >
-                <div className="icon-bg" style={{ background: hasAccess('twitch_giveaway') ? 'rgba(56, 189, 248, 0.12)' : 'rgba(15, 23, 42, 0.5)', color: '#38BDF8' }}>
-                  <Gift size={26} color="#38BDF8" />
-                </div>
-                <div className="dashboard-card-info">
-                  <h3 style={{ color: 'var(--text-main)' }}>Sorteo en Vivo (Chat)</h3>
-                  <p>Escucha el chat de Twitch en tiempo real por palabras clave para sortear ganadores.</p>
-                </div>
-              </div>
-
-              <div 
-                className={`dashboard-card theme-cyan ${!hasAccess('twitch') ? 'restricted' : ''}`} 
-                onClick={() => restrictedNavigate('view_twitch', 'twitch')}
-              >
-                <div className="icon-bg" style={{ background: hasAccess('twitch') ? 'rgba(56, 189, 248, 0.12)' : 'rgba(15, 23, 42, 0.5)', color: '#38BDF8' }}>
-                  <LayoutTemplate size={26} color="#38BDF8" />
-                </div>
-                <div className="dashboard-card-info">
-                  <h3 style={{ color: 'var(--text-main)' }}>Inscripciones por canje</h3>
-                  <p>Monitorea y organiza los reclamos de recompensas de puntos de canal vinculados.</p>
-                </div>
-              </div>
-
-              <div 
-                className={`dashboard-card theme-cyan ${!hasAccess('song_request') ? 'restricted' : ''}`} 
-                onClick={() => restrictedNavigate('view_song_request', 'song_request')}
-              >
-                <div className="icon-bg" style={{ background: hasAccess('song_request') ? 'rgba(56, 189, 248, 0.12)' : 'rgba(15, 23, 42, 0.5)', color: '#38BDF8' }}>
-                  <Play size={26} color="#38BDF8" />
-                </div>
-                <div className="dashboard-card-info">
-                  <h3 style={{ color: 'var(--text-main)' }}>Song Request</h3>
-                  <p>Gestiona la cola de canciones pedidas por el chat y visualiza el reproductor.</p>
-                </div>
-              </div>
-
-
-            </div>
+            </section>
           </div>
         ) : view === 'create_content_item' ? (
           <div className="builder-view">
@@ -6005,8 +6051,8 @@ function App() {
                         alignItems: 'center',
                         gap: '6px',
                         cursor: isUploadingImage ? 'not-allowed' : 'pointer',
-                        background: 'rgba(236,72,153,0.18)',
-                        border: '1px solid rgba(236,72,153,0.45)',
+                        background: 'rgba(217, 70, 143, 0.18)',
+                        border: '1px solid rgba(217, 70, 143, 0.35)',
                         color: 'var(--primary)',
                         margin: 0,
                         borderRadius: '8px',
@@ -6120,7 +6166,7 @@ function App() {
                       {selectedEvent?.tipo === 'sorteo' ? <Gift size={24} /> : <Calendar size={24} />}
                       {selectedEvent?.titulo}
                     </h2>
-                    <span style={{ background: 'rgba(236,72,153,0.1)', color: 'var(--text)', padding: '5px 12px', borderRadius: '20px', fontWeight: 'bold' }}>
+                    <span style={{ background: 'rgba(217, 70, 143, 0.1)', color: 'var(--text)', padding: '5px 12px', borderRadius: '20px', fontWeight: 'bold' }}>
                       {selectedParticipations.length} Registrado{selectedParticipations.length !== 1 && 's'}
                     </span>
                   </div>
@@ -6147,7 +6193,7 @@ function App() {
                           
                           <button 
                             className="btn-delete-news"
-                            style={{ position: 'relative', top: '0', right: '0', opacity: 1, padding: '8px 12px', display: 'flex', alignItems: 'center', gap: '6px', width: 'auto', borderRadius: '8px', background: 'rgba(239,68,68,0.1)', border: 'none', cursor: 'pointer', color: 'var(--danger)' }}
+                            style={{ position: 'relative', top: '0', right: '0', opacity: 1, padding: '8px 12px', display: 'flex', alignItems: 'center', gap: '6px', width: 'auto', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.06)', border: 'none', cursor: 'pointer', color: 'var(--danger)' }}
                             title="Eliminar participante permanentemente"
                             onClick={() => handleDeleteParticipation(part.id, part.nombre)}
                           >
@@ -6171,11 +6217,11 @@ function App() {
                 fontSize: '2.2rem', 
                 fontWeight: 900,
                 textTransform: 'uppercase',
-                color: '#EC4899',
+                color: '#d9468f',
                 background: 'none',
-                WebkitTextFillColor: '#EC4899',
+                WebkitTextFillColor: '#d9468f',
                 WebkitBackgroundClip: 'initial',
-                textShadow: '0 0 20px rgba(236, 72, 153, 0.75), 0 0 45px rgba(236, 72, 153, 0.45)',
+                textShadow: '0 0 20px rgba(217, 70, 143, 0.35), 0 0 45px rgba(217, 70, 143, 0.35)',
                 position: 'absolute',
                 left: '50%',
                 transform: 'translateX(-50%)',
@@ -6207,11 +6253,11 @@ function App() {
                 fontSize: '2.2rem', 
                 fontWeight: 900,
                 textTransform: 'uppercase',
-                color: '#3B82F6',
+                color: '#d9468f',
                 background: 'none',
-                WebkitTextFillColor: '#3B82F6',
+                WebkitTextFillColor: '#d9468f',
                 WebkitBackgroundClip: 'initial',
-                textShadow: '0 0 20px rgba(59, 130, 246, 0.85), 0 0 45px rgba(59, 130, 246, 0.55)',
+                textShadow: '0 0 20px rgba(255, 255, 255, 0.14), 0 0 45px rgba(255, 255, 255, 0.14)',
                 position: 'absolute',
                 left: '50%',
                 transform: 'translateX(-50%)',
@@ -6257,11 +6303,11 @@ function App() {
                   borderRadius: '20px',
                   fontSize: '0.8rem',
                   fontWeight: 700,
-                  background: eventSubStatus === 'connected' ? 'rgba(34, 197, 94, 0.15)' : eventSubStatus === 'connecting' ? 'rgba(56, 189, 248, 0.15)' : eventSubStatus === 'missing_scope' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(148, 163, 184, 0.15)',
-                  border: eventSubStatus === 'connected' ? '1px solid rgba(34, 197, 94, 0.4)' : eventSubStatus === 'connecting' ? '1px solid rgba(56, 189, 248, 0.4)' : eventSubStatus === 'missing_scope' ? '1px solid rgba(245, 158, 11, 0.4)' : '1px solid rgba(148, 163, 184, 0.3)',
-                  color: eventSubStatus === 'connected' ? '#22c55e' : eventSubStatus === 'connecting' ? '#38bdf8' : eventSubStatus === 'missing_scope' ? '#f59e0b' : '#94a3b8'
+                  background: eventSubStatus === 'connected' ? 'rgba(255, 255, 255, 0.06)' : eventSubStatus === 'connecting' ? 'rgba(255, 255, 255, 0.06)' : eventSubStatus === 'missing_scope' ? 'rgba(217, 70, 143, 0.15)' : 'rgba(148, 163, 184, 0.15)',
+                  border: eventSubStatus === 'connected' ? '1px solid rgba(255, 255, 255, 0.14)' : eventSubStatus === 'connecting' ? '1px solid rgba(255, 255, 255, 0.14)' : eventSubStatus === 'missing_scope' ? '1px solid rgba(217, 70, 143, 0.35)' : '1px solid rgba(148, 163, 184, 0.3)',
+                  color: eventSubStatus === 'connected' ? '#d9468f' : eventSubStatus === 'connecting' ? '#e879a8' : eventSubStatus === 'missing_scope' ? '#d9468f' : '#94a3b8'
                 }}>
-                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: eventSubStatus === 'connected' ? '#22c55e' : eventSubStatus === 'connecting' ? '#38bdf8' : eventSubStatus === 'missing_scope' ? '#f59e0b' : '#94a3b8' }}></span>
+                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: eventSubStatus === 'connected' ? '#d9468f' : eventSubStatus === 'connecting' ? '#e879a8' : eventSubStatus === 'missing_scope' ? '#d9468f' : '#94a3b8' }}></span>
                   {eventSubStatus === 'connected' ? 'Detector de Canjes Activo' : eventSubStatus === 'connecting' ? 'Conectando Detector...' : eventSubStatus === 'missing_scope' ? 'Falta Token de @eviltokkii' : 'EventSub Desconectado'}
                 </div>
 
@@ -6274,7 +6320,7 @@ function App() {
                     validateBroadcasterToken(current);
                     setTwitchViewTab('credenciales');
                   }}
-                  style={{ padding: '8px 14px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px', border: '1px solid rgba(168, 85, 247, 0.4)', color: '#C084FC', background: 'rgba(168, 85, 247, 0.1)' }}
+                  style={{ padding: '8px 14px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px', border: '1px solid rgba(217, 70, 143, 0.35)', color: '#e879a8', background: 'rgba(217, 70, 143, 0.1)' }}
                   title="Configurar Token con permiso channel:read:redemptions de @eviltokkii"
                 >
                   <Key size={15} /> Credenciales @eviltokkii
@@ -6295,7 +6341,7 @@ function App() {
                   type="button"
                   className="btn-add"
                   onClick={() => setShowNewRewardModal(true)}
-                  style={{ padding: '8px 14px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px', border: '1px solid rgba(168, 85, 247, 0.4)', color: '#C084FC' }}
+                  style={{ padding: '8px 14px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px', border: '1px solid rgba(217, 70, 143, 0.35)', color: '#e879a8' }}
                   title="Añadir una nueva categoría de canje al Builder"
                 >
                   <Plus size={15} /> Añadir Categoría
@@ -6305,7 +6351,7 @@ function App() {
                   type="button"
                   className="btn-submit"
                   onClick={() => setShowAddRedemptionModal(true)}
-                  style={{ width: 'auto', padding: '8px 16px', borderRadius: '8px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px', background: 'linear-gradient(135deg, #A855F7, #7C3AED)', color: '#fff', fontWeight: 700 }}
+                  style={{ width: 'auto', padding: '8px 16px', borderRadius: '8px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px', background: '#d9468f', color: '#fff', fontWeight: 700 }}
                 >
                   <Plus size={16} /> Añadir Reclamo / Prueba
                 </button>
@@ -6333,8 +6379,8 @@ function App() {
                   gap: '8px',
                   padding: '10px 18px',
                   borderRadius: '10px',
-                  border: twitchViewTab === 'canjes' ? '1px solid rgba(168, 85, 247, 0.5)' : '1px solid transparent',
-                  background: twitchViewTab === 'canjes' ? 'linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(124, 58, 237, 0.18))' : 'transparent',
+                  border: twitchViewTab === 'canjes' ? '1px solid rgba(217, 70, 143, 0.35)' : '1px solid transparent',
+                  background: twitchViewTab === 'canjes' ? 'linear-gradient(135deg, rgba(217, 70, 143, 0.25), rgba(217, 70, 143, 0.18))' : 'transparent',
                   color: twitchViewTab === 'canjes' ? '#fff' : 'var(--text-muted)',
                   fontWeight: 700,
                   fontSize: '0.88rem',
@@ -6342,7 +6388,7 @@ function App() {
                   transition: 'all 0.2s'
                 }}
               >
-                <Gift size={16} color={twitchViewTab === 'canjes' ? '#c084fc' : 'currentColor'} />
+                <Gift size={16} color={twitchViewTab === 'canjes' ? '#e879a8' : 'currentColor'} />
                 Inscripciones y Canjes
               </button>
               <button
@@ -6359,8 +6405,8 @@ function App() {
                   gap: '8px',
                   padding: '10px 18px',
                   borderRadius: '10px',
-                  border: twitchViewTab === 'credenciales' ? '1px solid rgba(236, 72, 153, 0.5)' : '1px solid transparent',
-                  background: twitchViewTab === 'credenciales' ? 'linear-gradient(135deg, rgba(236, 72, 153, 0.22), rgba(145, 70, 255, 0.18))' : 'transparent',
+                  border: twitchViewTab === 'credenciales' ? '1px solid rgba(217, 70, 143, 0.35)' : '1px solid transparent',
+                  background: twitchViewTab === 'credenciales' ? 'linear-gradient(135deg, rgba(217, 70, 143, 0.22), rgba(217, 70, 143, 0.18))' : 'transparent',
                   color: twitchViewTab === 'credenciales' ? '#fff' : 'var(--text-muted)',
                   fontWeight: 700,
                   fontSize: '0.88rem',
@@ -6368,7 +6414,7 @@ function App() {
                   transition: 'all 0.2s'
                 }}
               >
-                <Key size={16} color={twitchViewTab === 'credenciales' ? '#f472b6' : 'currentColor'} />
+                <Key size={16} color={twitchViewTab === 'credenciales' ? '#e879a8' : 'currentColor'} />
                 Credenciales de EvilTokkii (Canjes / EventSub)
               </button>
             </div>
@@ -6377,9 +6423,9 @@ function App() {
             <>
             {/* Sub-header info banner if scope is missing or not connected */}
             {eventSubStatus !== 'connected' && (
-              <div className="card animate-slide-down" style={{ background: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.3)', padding: '14px 20px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+              <div className="card animate-slide-down" style={{ background: 'rgba(217, 70, 143, 0.08)', border: '1px solid rgba(217, 70, 143, 0.3)', padding: '14px 20px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <AlertCircle size={20} color="#f59e0b" style={{ flexShrink: 0 }} />
+                  <AlertCircle size={20} color="#d9468f" style={{ flexShrink: 0 }} />
                   <span style={{ fontSize: '0.88rem', color: '#f8fafc' }}>
                     Twitch requiere que los canjes de puntos de canal (<strong>GoodTokkii Pack X1 y X3</strong>) sean autorizados por la cuenta de <strong>@eviltokkii</strong> con el permiso <code>channel:read:redemptions</code>.
                   </span>
@@ -6392,7 +6438,7 @@ function App() {
                     validateBroadcasterToken(current);
                     setTwitchViewTab('credenciales');
                   }}
-                  style={{ color: '#fff', background: '#9146FF', padding: '8px 16px', borderRadius: '8px', fontSize: '0.82rem', fontWeight: 700, border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                  style={{ color: '#fff', background: '#d9468f', padding: '8px 16px', borderRadius: '8px', fontSize: '0.82rem', fontWeight: 700, border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
                   <Key size={14} /> Configurar Credenciales de @eviltokkii
                 </button>
@@ -6405,7 +6451,7 @@ function App() {
                   <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '16px', marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
                     <div>
                       <h2 style={{ color: 'var(--text-main)', fontSize: '1.3rem', display: 'flex', alignItems: 'center', gap: '10px', margin: 0 }}>
-                        <Gift size={22} color="#A855F7" /> Canjes Oficiales Configurados
+                        <Gift size={22} color="#d9468f" /> Canjes Oficiales Configurados
                       </h2>
                       <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', marginTop: '6px', margin: 0 }}>
                         Selecciona cualquiera de tus canjes para consultar la lista de viewers que lo reclamaron, ordenados por fecha y listos para copiar con 1 click.
@@ -6416,7 +6462,7 @@ function App() {
                         type="button"
                         className="btn-submit"
                         onClick={() => setSelectedRewardName('ALL')}
-                        style={{ padding: '8px 16px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px', background: 'linear-gradient(135deg, #9333EA, #7C3AED)' }}
+                        style={{ padding: '8px 16px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px', background: '#d9468f' }}
                         title="Ver todos los canjes recibidos juntos en vivo"
                       >
                         <Layers size={16} /> Ver Todos los Canjes ({twitchList.length})
@@ -6439,8 +6485,8 @@ function App() {
 
                       if (allRewardsList.length === 0) {
                         return (
-                          <div style={{ textAlign: 'center', padding: '3.5rem 1.5rem', background: 'var(--bg-card)', borderRadius: '14px', border: '1px dashed rgba(168, 85, 247, 0.4)', gridColumn: '1 / -1' }}>
-                            <Gift size={48} color="#A855F7" style={{ opacity: 0.4, marginBottom: '14px' }} />
+                          <div style={{ textAlign: 'center', padding: '3.5rem 1.5rem', background: 'var(--bg-card)', borderRadius: '14px', border: '1px dashed rgba(217, 70, 143, 0.35)', gridColumn: '1 / -1' }}>
+                            <Gift size={48} color="#d9468f" style={{ opacity: 0.4, marginBottom: '14px' }} />
                             <h3 style={{ color: 'var(--text-main)', fontSize: '1.2rem', marginBottom: '8px' }}>
                               No hay canjes configurados
                             </h3>
@@ -6475,11 +6521,11 @@ function App() {
                         const cfg = getRewardSettings(rewardName);
 
                         const eventBadgeInfo = {
-                          points: { label: '🟣 Puntos de Canal', bg: 'rgba(168, 85, 247, 0.15)', border: 'rgba(168, 85, 247, 0.35)', color: '#C084FC' },
-                          bits: { label: `🟡 ${cfg.minBits || 100} Bits Mín.`, bg: 'rgba(234, 179, 8, 0.15)', border: 'rgba(234, 179, 8, 0.35)', color: '#facc15' },
-                          sub: { label: '⭐ Suscripción', bg: 'rgba(56, 189, 248, 0.15)', border: 'rgba(56, 189, 248, 0.35)', color: '#38bdf8' },
-                          gift_sub: { label: `🎁 Subs Regaladas (${cfg.giftSubMode === 'per_sub' ? 'x sub' : 'fijo'})`, bg: 'rgba(244, 63, 94, 0.15)', border: 'rgba(244, 63, 94, 0.35)', color: '#fb7185' }
-                        }[cfg.eventType] || { label: '🟣 Puntos', bg: 'rgba(168, 85, 247, 0.15)', border: 'rgba(168, 85, 247, 0.35)', color: '#C084FC' };
+                          points: { label: '🟣 Puntos de Canal', bg: 'rgba(217, 70, 143, 0.15)', border: 'rgba(217, 70, 143, 0.35)', color: '#e879a8' },
+                          bits: { label: `🟡 ${cfg.minBits || 100} Bits Mín.`, bg: 'rgba(217, 70, 143, 0.15)', border: 'rgba(217, 70, 143, 0.35)', color: '#facc15' },
+                          sub: { label: '⭐ Suscripción', bg: 'rgba(255, 255, 255, 0.06)', border: 'rgba(255, 255, 255, 0.14)', color: '#e879a8' },
+                          gift_sub: { label: `🎁 Subs Regaladas (${cfg.giftSubMode === 'per_sub' ? 'x sub' : 'fijo'})`, bg: 'rgba(244, 63, 94, 0.15)', border: 'rgba(244, 63, 94, 0.35)', color: '#e879a8' }
+                        }[cfg.eventType] || { label: '🟣 Puntos', bg: 'rgba(217, 70, 143, 0.15)', border: 'rgba(217, 70, 143, 0.35)', color: '#e879a8' };
 
                         const packLabel = cfg.packType === 'pack_1' ? '1 Carta' : cfg.packType === 'pack_5' ? '5 Cartas' : '3 Cartas';
 
@@ -6489,7 +6535,7 @@ function App() {
                             onClick={() => setSelectedRewardName(rewardName)}
                             style={{
                               background: 'var(--bg-card-hover)',
-                              border: '1px solid rgba(168, 85, 247, 0.3)',
+                              border: '1px solid rgba(217, 70, 143, 0.3)',
                               borderRadius: '14px',
                               padding: '20px',
                               cursor: 'pointer',
@@ -6500,8 +6546,8 @@ function App() {
                               position: 'relative',
                               overflow: 'hidden'
                             }}
-                            onMouseEnter={e => e.currentTarget.style.borderColor = '#A855F7'}
-                            onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(168, 85, 247, 0.3)'}
+                            onMouseEnter={e => e.currentTarget.style.borderColor = '#d9468f'}
+                            onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(217, 70, 143, 0.3)'}
                           >
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -6534,7 +6580,7 @@ function App() {
                                     });
                                   }}
                                   style={{ background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.1)', color: 'var(--text-muted)', cursor: 'pointer', padding: '6px', borderRadius: '6px', display: 'flex', alignItems: 'center' }}
-                                  onMouseEnter={e => { e.currentTarget.style.color = '#C084FC'; e.currentTarget.style.borderColor = '#A855F7'; }}
+                                  onMouseEnter={e => { e.currentTarget.style.color = '#e879a8'; e.currentTarget.style.borderColor = '#d9468f'; }}
                                   onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)'; }}
                                 >
                                   <Settings size={15} />
@@ -6547,7 +6593,7 @@ function App() {
                                     handleDeleteCategory(rewardName);
                                   }}
                                   style={{ background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.1)', color: 'var(--text-muted)', cursor: 'pointer', padding: '6px', borderRadius: '6px', display: 'flex', alignItems: 'center' }}
-                                  onMouseEnter={e => { e.currentTarget.style.color = '#ef4444'; e.currentTarget.style.borderColor = '#ef4444'; }}
+                                  onMouseEnter={e => { e.currentTarget.style.color = '#9ca3af'; e.currentTarget.style.borderColor = '#9ca3af'; }}
                                   onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)'; }}
                                 >
                                   <Trash2 size={15} />
@@ -6557,8 +6603,8 @@ function App() {
                                   borderRadius: '20px',
                                   fontSize: '0.8rem',
                                   fontWeight: 800,
-                                  background: claims.length > 0 ? 'rgba(168, 85, 247, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-                                  color: claims.length > 0 ? '#C084FC' : 'var(--text-muted)'
+                                  background: claims.length > 0 ? 'rgba(217, 70, 143, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+                                  color: claims.length > 0 ? '#e879a8' : 'var(--text-muted)'
                                 }}>
                                   {claims.length} {claims.length === 1 ? 'Reclamo' : 'Reclamos'}
                                 </span>
@@ -6569,7 +6615,7 @@ function App() {
                               <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                                 {claims.length > 0 ? `Último: ${new Date(claims[0].created_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}` : 'Sin reclamos registrados'}
                               </span>
-                              <span style={{ color: '#A855F7', fontSize: '0.82rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                              <span style={{ color: '#d9468f', fontSize: '0.82rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
                                 Ver Lista →
                               </span>
                             </div>
@@ -6580,7 +6626,7 @@ function App() {
                   </div>
 
                   <div style={{ background: 'rgba(15, 23, 42, 0.4)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '18px 24px', display: 'flex', alignItems: 'center', gap: '16px' }}>
-                    <HelpCircle size={28} color="#A855F7" style={{ flexShrink: 0 }} />
+                    <HelpCircle size={28} color="#d9468f" style={{ flexShrink: 0 }} />
                     <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: '1.5' }}>
                       <strong style={{ color: 'var(--text-main)', display: 'block', marginBottom: '2px' }}>¿Cómo funciona la sincronización con Twitch?</strong>
                       Cuando tus espectadores canjean <strong>GoodTokkii Pack X1</strong>, <strong>GoodTokkii Pack X2</strong> o <strong>GoodTokkii Pack X3</strong> con puntos de canal en Twitch, el detector recibe el evento en vivo y lo registra automáticamente.
@@ -6623,11 +6669,11 @@ function App() {
                           >
                             <ChevronLeft size={16} /> Volver a Categorías
                           </button>
-                          <h2 style={{ color: '#A855F7', display: 'flex', alignItems: 'center', gap: '10px', margin: 0, fontSize: '1.3rem' }}>
+                          <h2 style={{ color: '#d9468f', display: 'flex', alignItems: 'center', gap: '10px', margin: 0, fontSize: '1.3rem' }}>
                             <Gift size={24} />
                             {selectedRewardName === 'ALL' ? 'Todos los Canjes de Twitch' : `Canje: "${selectedRewardName}"`}
                           </h2>
-                          <span style={{ background: 'rgba(168, 85, 247, 0.15)', color: '#A855F7', padding: '4px 12px', borderRadius: '20px', fontWeight: 'bold', fontSize: '0.85rem' }}>
+                          <span style={{ background: 'rgba(217, 70, 143, 0.15)', color: '#d9468f', padding: '4px 12px', borderRadius: '20px', fontWeight: 'bold', fontSize: '0.85rem' }}>
                             {claimsForReward.length} {claimsForReward.length === 1 ? 'Reclamo' : 'Reclamos'}
                           </span>
                         </div>
@@ -6637,7 +6683,7 @@ function App() {
                             <button 
                               className="btn-add" 
                               onClick={copyAllUsers}
-                              style={{ padding: '8px 16px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(168, 85, 247, 0.2)', color: '#C084FC', border: '1px solid rgba(168, 85, 247, 0.4)' }}
+                              style={{ padding: '8px 16px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(217, 70, 143, 0.2)', color: '#e879a8', border: '1px solid rgba(217, 70, 143, 0.35)' }}
                             >
                               <Copy size={15} /> Copiar TODOS ({claimsForReward.length})
                             </button>
@@ -6664,21 +6710,21 @@ function App() {
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '6px',
-                                background: 'rgba(239, 68, 68, 0.15)',
-                                color: '#EF4444',
-                                border: '1px solid rgba(239, 68, 68, 0.35)',
+                                background: 'rgba(255, 255, 255, 0.06)',
+                                color: '#9ca3af',
+                                border: '1px solid rgba(255, 255, 255, 0.14)',
                                 borderRadius: '8px',
                                 cursor: 'pointer',
                                 fontWeight: 600,
                                 transition: 'all 0.2s ease'
                               }}
                               onMouseEnter={e => {
-                                e.currentTarget.style.background = 'rgba(239, 68, 68, 0.25)';
-                                e.currentTarget.style.borderColor = '#EF4444';
+                                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
+                                e.currentTarget.style.borderColor = '#9ca3af';
                               }}
                               onMouseLeave={e => {
-                                e.currentTarget.style.background = 'rgba(239, 68, 68, 0.15)';
-                                e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.35)';
+                                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
+                                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.14)';
                               }}
                               title="Eliminar este canje de la lista de categorías del Builder"
                             >
@@ -6702,9 +6748,9 @@ function App() {
                             fontSize: '0.82rem',
                             fontWeight: 700,
                             cursor: 'pointer',
-                            border: selectedRewardName === 'ALL' ? '1px solid #A855F7' : '1px solid rgba(255, 255, 255, 0.1)',
-                            background: selectedRewardName === 'ALL' ? 'rgba(168, 85, 247, 0.25)' : 'rgba(255, 255, 255, 0.03)',
-                            color: selectedRewardName === 'ALL' ? '#C084FC' : 'var(--text-muted)',
+                            border: selectedRewardName === 'ALL' ? '1px solid #d9468f' : '1px solid rgba(255, 255, 255, 0.1)',
+                            background: selectedRewardName === 'ALL' ? 'rgba(217, 70, 143, 0.25)' : 'rgba(255, 255, 255, 0.03)',
+                            color: selectedRewardName === 'ALL' ? '#e879a8' : 'var(--text-muted)',
                             transition: 'all 0.2s ease'
                           }}
                         >
@@ -6724,9 +6770,9 @@ function App() {
                                 fontSize: '0.82rem',
                                 fontWeight: 700,
                                 cursor: 'pointer',
-                                border: isSel ? '1px solid #A855F7' : '1px solid rgba(255, 255, 255, 0.1)',
-                                background: isSel ? 'rgba(168, 85, 247, 0.25)' : 'rgba(255, 255, 255, 0.03)',
-                                color: isSel ? '#C084FC' : 'var(--text-muted)',
+                                border: isSel ? '1px solid #d9468f' : '1px solid rgba(255, 255, 255, 0.1)',
+                                background: isSel ? 'rgba(217, 70, 143, 0.25)' : 'rgba(255, 255, 255, 0.03)',
+                                color: isSel ? '#e879a8' : 'var(--text-muted)',
                                 transition: 'all 0.2s ease'
                               }}
                             >
@@ -6739,8 +6785,8 @@ function App() {
                       {/* Banner si llega un canje en vivo en otra categoría */}
                       {latestIncomingClaim && selectedRewardName && selectedRewardName !== 'ALL' && normalizeRewardName(selectedRewardName) !== normalizeRewardName(latestIncomingClaim.reward) && (
                         <div style={{
-                          background: 'linear-gradient(90deg, rgba(168, 85, 247, 0.2) 0%, rgba(56, 189, 248, 0.15) 100%)',
-                          border: '1px solid #A855F7',
+                          background: 'linear-gradient(90deg, rgba(217, 70, 143, 0.2) 0%, rgba(255, 255, 255, 0.06) 100%)',
+                          border: '1px solid #d9468f',
                           borderRadius: '10px',
                           padding: '12px 18px',
                           marginBottom: '16px',
@@ -6751,7 +6797,7 @@ function App() {
                           flexWrap: 'wrap'
                         }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <Sparkles size={18} color="#A855F7" />
+                            <Sparkles size={18} color="#d9468f" />
                             <span style={{ fontSize: '0.88rem', color: '#F8FAFC' }}>
                               ¡Nuevo canje en vivo! <strong>@{latestIncomingClaim.username}</strong> canjeó <strong>"{latestIncomingClaim.reward}"</strong>.
                             </span>
@@ -6760,7 +6806,7 @@ function App() {
                             <button
                               type="button"
                               onClick={() => setSelectedRewardName(latestIncomingClaim.reward)}
-                              style={{ background: '#A855F7', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}
+                              style={{ background: '#d9468f', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}
                             >
                               Ir a {latestIncomingClaim.reward}
                             </button>
@@ -6784,7 +6830,7 @@ function App() {
                       
                       {claimsForReward.length === 0 ? (
                         <div style={{ textAlign: 'center', padding: '4rem 1rem', color: 'var(--text-muted)' }}>
-                          <Gift size={48} opacity={0.3} color="#A855F7" style={{ marginBottom: '14px' }} />
+                          <Gift size={48} opacity={0.3} color="#d9468f" style={{ marginBottom: '14px' }} />
                           <h3 style={{ color: 'var(--text-main)', fontSize: '1.2rem', marginBottom: '8px' }}>
                             {selectedRewardName === 'ALL' ? 'Aún no hay canjes registrados en Twitch' : `Aún no hay reclamos para "${selectedRewardName}"`}
                           </h3>
@@ -6853,9 +6899,9 @@ function App() {
                                 onClick={() => setExpandedDates(prev => ({ ...prev, [day]: prev[day] === false ? true : false }))}
                               >
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                  {expandedDates[day] === false ? <ChevronDown size={18} color="#A855F7" /> : <ChevronUp size={18} color="#A855F7" />}
+                                  {expandedDates[day] === false ? <ChevronDown size={18} color="#d9468f" /> : <ChevronUp size={18} color="#d9468f" />}
                                   <span style={{ fontWeight: '700', color: 'var(--text-main)' }}>{day}</span>
-                                  <span style={{ fontSize: '0.8rem', background: '#A855F7', color: 'white', padding: '2px 8px', borderRadius: '10px' }}>{groupedByDay[day].length}</span>
+                                  <span style={{ fontSize: '0.8rem', background: '#d9468f', color: 'white', padding: '2px 8px', borderRadius: '10px' }}>{groupedByDay[day].length}</span>
                                 </div>
                                 
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -6918,9 +6964,9 @@ function App() {
                                       alignItems: 'center',
                                       gap: '6px',
                                       width: 'auto',
-                                      background: 'rgba(239, 68, 68, 0.12)',
-                                      color: '#f87171',
-                                      border: '1px solid rgba(239, 68, 68, 0.3)',
+                                      background: 'rgba(255, 255, 255, 0.06)',
+                                      color: '#9ca3af',
+                                      border: '1px solid rgba(255, 255, 255, 0.14)',
                                       borderRadius: '6px',
                                       cursor: 'pointer'
                                     }}
@@ -6948,15 +6994,27 @@ function App() {
                                           display: 'flex', 
                                           justifyContent: 'space-between', 
                                           alignItems: 'center', 
-                                          borderLeft: isDelivered ? '3px solid #22c55e' : '3px solid #eab308' 
+                                          borderLeft: isDelivered ? '3px solid #d9468f' : '3px solid #eab308' 
                                         }}
                                       >
                                         <div>
                                           <strong style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '1rem', color: 'var(--text-main)', flexWrap: 'wrap' }}>
-                                            <Users size={14} color={isDelivered ? "#22c55e" : "#eab308"} /> {claim.username}
-                                            <span style={{ fontSize: '0.72rem', background: 'rgba(168, 85, 247, 0.15)', color: '#C084FC', border: '1px solid rgba(168, 85, 247, 0.3)', padding: '2px 8px', borderRadius: '12px', fontWeight: 600 }}>
+                                            <Users size={14} color={isDelivered ? "#d9468f" : "#e879a8"} /> {claim.username}
+                                            <span style={{ fontSize: '0.72rem', background: 'rgba(217, 70, 143, 0.15)', color: '#e879a8', border: '1px solid rgba(217, 70, 143, 0.3)', padding: '2px 8px', borderRadius: '12px', fontWeight: 600 }}>
                                               {claim.reward_name}
                                             </span>
+                                            {(() => {
+                                              const meta = getClaimMultiplierMeta(claim);
+                                              if (!meta || (meta.packCount <= 1 && (!meta.totalSubs || meta.totalSubs <= 1))) return null;
+                                              return (
+                                                <span
+                                                  title={`Multiplicado automáticamente: ${meta.packCount} sobres`}
+                                                  style={{ fontSize: '0.72rem', background: 'var(--bg-input)', color: '#e6edf3', border: '1px solid var(--border-strong)', padding: '2px 8px', borderRadius: '12px', fontWeight: 700 }}
+                                                >
+                                                  {meta.totalSubs ? `×${meta.totalSubs} subs (${meta.packCount} sobres)` : `×${meta.packCount} sobres`}
+                                                </span>
+                                              );
+                                            })()}
                                           </strong>
                                           <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                                             A las {new Date(claim.created_at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
@@ -6976,9 +7034,9 @@ function App() {
                                                 display: 'inline-flex',
                                                 alignItems: 'center',
                                                 gap: '5px',
-                                                background: 'rgba(34, 197, 94, 0.15)',
-                                                color: '#22c55e',
-                                                border: '1px solid rgba(34, 197, 94, 0.4)',
+                                                background: 'rgba(255, 255, 255, 0.06)',
+                                                color: '#d9468f',
+                                                border: '1px solid rgba(255, 255, 255, 0.14)',
                                                 cursor: 'default',
                                                 userSelect: 'none'
                                               }}
@@ -7000,9 +7058,9 @@ function App() {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 gap: '5px',
-                                                background: 'rgba(234, 179, 8, 0.15)',
-                                                color: '#eab308',
-                                                border: '1px solid rgba(234, 179, 8, 0.4)',
+                                                background: 'rgba(217, 70, 143, 0.15)',
+                                                color: '#e879a8',
+                                                border: '1px solid rgba(217, 70, 143, 0.35)',
                                                 cursor: isDelivering ? 'wait' : 'pointer'
                                               }}
                                             >
@@ -7018,7 +7076,7 @@ function App() {
                                           {/* Botón de Eliminar */}
                                           <button 
                                             className="btn-delete-news"
-                                            style={{ position: 'relative', top: '0', right: '0', opacity: 1, padding: '6px 10px', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px', width: 'auto', background: 'rgba(239,68,68,0.08)' }}
+                                            style={{ position: 'relative', top: '0', right: '0', opacity: 1, padding: '6px 10px', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px', width: 'auto', background: 'rgba(255, 255, 255, 0.06)' }}
                                             onClick={() => showConfirm(`¿Eliminar reclamo de ${claim.username}?`, async () => {
                                               closeConfirm();
                                               // Actualización visual instantánea en tiempo real
@@ -7061,10 +7119,10 @@ function App() {
             </>
             ) : (
               /* PESTAÑA 2: CREDENCIALES DE EVILTOKKII (EXCLUSIVO PARA CANJES / EVENTSUB) */
-              <div className="card animate-slide-down" style={{ padding: '28px', maxWidth: '820px', margin: '0 auto', border: '1px solid rgba(236, 72, 153, 0.35)' }}>
+              <div className="card animate-slide-down" style={{ padding: '28px', maxWidth: '820px', margin: '0 auto', border: '1px solid rgba(217, 70, 143, 0.35)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', borderBottom: '1px solid var(--border)', paddingBottom: '18px', marginBottom: '22px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                    <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: 'linear-gradient(135deg, #EC4899, #9146FF)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', boxShadow: '0 6px 18px rgba(236, 72, 153, 0.3)' }}>
+                    <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: '#d9468f', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', boxShadow: '0 6px 18px rgba(217, 70, 143, 0.3)' }}>
                       <Key size={24} />
                     </div>
                     <div>
@@ -7086,9 +7144,9 @@ function App() {
                       gap: '6px',
                       padding: '8px 14px',
                       borderRadius: '10px',
-                      background: 'rgba(145, 70, 255, 0.15)',
-                      border: '1px solid rgba(145, 70, 255, 0.4)',
-                      color: '#c084fc',
+                      background: 'rgba(217, 70, 143, 0.15)',
+                      border: '1px solid rgba(217, 70, 143, 0.35)',
+                      color: '#e879a8',
                       fontSize: '0.82rem',
                       fontWeight: 700,
                       cursor: 'pointer'
@@ -7099,8 +7157,8 @@ function App() {
                 </div>
 
                 {/* Aviso de separación de cuentas */}
-                <div style={{ background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '12px', padding: '14px 16px', marginBottom: '20px', fontSize: '0.84rem', color: '#e2e8f0', lineHeight: 1.55 }}>
-                  <strong style={{ color: '#34d399', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                <div style={{ background: 'rgba(255, 255, 255, 0.06)', border: '1px solid rgba(255, 255, 255, 0.14)', borderRadius: '12px', padding: '14px 16px', marginBottom: '20px', fontSize: '0.84rem', color: '#e2e8f0', lineHeight: 1.55 }}>
+                  <strong style={{ color: '#e879a8', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
                     <ShieldCheck size={16} /> Cuentas Separadas de Forma Segura:
                   </strong>
                   Este token pertenece exclusivamente a <strong>@eviltokkii</strong> y <strong>NO envía mensajes ni anuncios al chat</strong> (eso lo gestiona la cuenta bot <strong>@EmiliaMaria_exe</strong> en la casilla de <em>Mensajes Programados</em>). Así evitamos que la cuenta de la streamer spamee el chat.
@@ -7119,14 +7177,14 @@ function App() {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '8px',
-                      background: 'linear-gradient(135deg, #EC4899, #9146FF)',
+                      background: '#d9468f',
                       color: '#fff',
                       padding: '10px 18px',
                       borderRadius: '10px',
                       fontWeight: 700,
                       fontSize: '0.86rem',
                       textDecoration: 'none',
-                      boxShadow: '0 4px 14px rgba(145, 70, 255, 0.3)'
+                      boxShadow: '0 4px 14px rgba(217, 70, 143, 0.3)'
                     }}
                   >
                     <ExternalLink size={16} /> Abrir TwitchTokenGenerator para @eviltokkii
@@ -7146,7 +7204,7 @@ function App() {
                       <button
                         type="button"
                         onClick={() => validateBroadcasterToken(broadcasterTokenInput)}
-                        style={{ background: 'none', border: 'none', color: '#C084FC', fontSize: '0.78rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}
+                        style={{ background: 'none', border: 'none', color: '#e879a8', fontSize: '0.78rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}
                       >
                         <RefreshCw size={12} className={isTestingToken ? 'animate-spin' : ''} /> {isTestingToken ? 'Comprobando...' : 'Verificar Token'}
                       </button>
@@ -7181,7 +7239,7 @@ function App() {
                   <div style={{ background: 'rgba(15, 23, 42, 0.7)', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px', marginBottom: '22px' }}>
                     <div style={{ fontSize: '0.86rem', fontWeight: 700, marginBottom: '10px', color: 'var(--text-main)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span>Diagnóstico del Token de la Streamer:</span>
-                      <span style={{ color: broadcasterTokenValidation.valid ? '#22c55e' : '#ef4444' }}>
+                      <span style={{ color: broadcasterTokenValidation.valid ? '#d9468f' : '#9ca3af' }}>
                         {broadcasterTokenValidation.valid ? '✅ Token Válido' : '❌ Token Inválido o Expirado'}
                       </span>
                     </div>
@@ -7190,19 +7248,19 @@ function App() {
                       <div style={{ display: 'grid', gap: '8px', fontSize: '0.82rem' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                           <span style={{ color: 'var(--text-muted)' }}>Cuenta autorizada:</span>
-                          <strong style={{ color: broadcasterTokenValidation.isBroadcaster ? '#22c55e' : '#f59e0b' }}>
+                          <strong style={{ color: broadcasterTokenValidation.isBroadcaster ? '#d9468f' : '#d9468f' }}>
                             @{broadcasterTokenValidation.login} {broadcasterTokenValidation.isBroadcaster ? '(Streamer Propietaria ✅)' : '(No es @eviltokkii ⚠️)'}
                           </strong>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                           <span style={{ color: 'var(--text-muted)' }}>Canjes de Puntos (channel:read:redemptions):</span>
-                          <strong style={{ color: broadcasterTokenValidation.hasRedemptions ? '#22c55e' : '#ef4444' }}>
+                          <strong style={{ color: broadcasterTokenValidation.hasRedemptions ? '#d9468f' : '#9ca3af' }}>
                             {broadcasterTokenValidation.hasRedemptions ? '✅ Activo' : '❌ Falta permiso'}
                           </strong>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                           <span style={{ color: 'var(--text-muted)' }}>Bits y Suscripciones:</span>
-                          <strong style={{ color: (broadcasterTokenValidation.scopes?.includes('bits:read') && broadcasterTokenValidation.scopes?.includes('channel:read:subscriptions')) ? '#22c55e' : '#f59e0b' }}>
+                          <strong style={{ color: (broadcasterTokenValidation.scopes?.includes('bits:read') && broadcasterTokenValidation.scopes?.includes('channel:read:subscriptions')) ? '#d9468f' : '#d9468f' }}>
                             {(broadcasterTokenValidation.scopes?.includes('bits:read') && broadcasterTokenValidation.scopes?.includes('channel:read:subscriptions')) ? '✅ Activos' : '⚠️ Parcial'}
                           </strong>
                         </div>
@@ -7219,7 +7277,7 @@ function App() {
                     width: '100%',
                     padding: '12px 20px',
                     borderRadius: '10px',
-                    background: 'linear-gradient(135deg, #EC4899, #9146FF)',
+                    background: '#d9468f',
                     color: '#fff',
                     fontWeight: 800,
                     fontSize: '0.92rem',
@@ -7238,7 +7296,7 @@ function App() {
             {/* Modal para añadir reclamo manual o de prueba */}
             {showAddRedemptionModal && (
               <div className="modal-overlay animate-fade-in" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-                <div className="card animate-slide-down" style={{ width: '90%', maxWidth: '440px', padding: '24px', position: 'relative', border: '1px solid rgba(168, 85, 247, 0.4)' }}>
+                <div className="card animate-slide-down" style={{ width: '90%', maxWidth: '440px', padding: '24px', position: 'relative', border: '1px solid rgba(217, 70, 143, 0.35)' }}>
                   <button 
                     type="button" 
                     onClick={() => setShowAddRedemptionModal(false)}
@@ -7248,7 +7306,7 @@ function App() {
                   </button>
 
                   <h3 style={{ margin: '0 0 16px 0', fontSize: '1.2rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Plus size={18} color="#A855F7" /> Registrar Reclamo
+                    <Plus size={18} color="#d9468f" /> Registrar Reclamo
                   </h3>
 
                   <form onSubmit={async (e) => {
@@ -7342,7 +7400,7 @@ function App() {
                         type="submit"
                         className="btn-submit"
                         disabled={isSubmittingManualRedemption || !manualUsername.trim()}
-                        style={{ flex: 1, padding: '10px', background: '#A855F7', color: '#fff' }}
+                        style={{ flex: 1, padding: '10px', background: '#d9468f', color: '#fff' }}
                       >
                         {isSubmittingManualRedemption ? 'Guardando...' : 'Guardar Reclamo'}
                       </button>
@@ -7356,7 +7414,7 @@ function App() {
             {/* Modal para añadir nueva categoría/canje personalizado con configuración de cartas */}
             {showNewRewardModal && (
               <div className="modal-overlay animate-fade-in" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, backdropFilter: 'blur(3px)' }}>
-                <div className="card animate-slide-down" style={{ width: '92%', maxWidth: '500px', padding: '26px', position: 'relative', border: '1px solid rgba(168, 85, 247, 0.4)', maxHeight: '92vh', overflowY: 'auto' }}>
+                <div className="card animate-slide-down" style={{ width: '92%', maxWidth: '500px', padding: '26px', position: 'relative', border: '1px solid rgba(217, 70, 143, 0.35)', maxHeight: '92vh', overflowY: 'auto' }}>
                   <button 
                     type="button" 
                     onClick={() => setShowNewRewardModal(false)}
@@ -7366,7 +7424,7 @@ function App() {
                   </button>
 
                   <h3 style={{ margin: '0 0 8px 0', fontSize: '1.25rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Sparkles size={18} color="#A855F7" /> Añadir Categoría de Canje / Evento
+                    <Sparkles size={18} color="#d9468f" /> Añadir Categoría de Canje / Evento
                   </h3>
                   <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '18px', lineHeight: 1.5 }}>
                     Configura el tipo de evento y los sobres de cartas que entregará automáticamente el bot del TCG.
@@ -7538,7 +7596,7 @@ function App() {
                         type="submit"
                         className="btn-submit"
                         disabled={!newRewardInput.trim()}
-                        style={{ flex: 1, padding: '10px', background: '#A855F7', color: '#fff', fontWeight: 600 }}
+                        style={{ flex: 1, padding: '10px', background: '#d9468f', color: '#fff', fontWeight: 600 }}
                       >
                         Guardar Categoría
                       </button>
@@ -7551,7 +7609,7 @@ function App() {
             {/* Modal de Ajustes para Canje Existente */}
             {editingRewardConfig && (
               <div className="modal-overlay animate-fade-in" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, backdropFilter: 'blur(3px)' }}>
-                <div className="card animate-slide-down" style={{ width: '92%', maxWidth: '500px', padding: '26px', position: 'relative', border: '1px solid rgba(168, 85, 247, 0.4)', maxHeight: '92vh', overflowY: 'auto' }}>
+                <div className="card animate-slide-down" style={{ width: '92%', maxWidth: '500px', padding: '26px', position: 'relative', border: '1px solid rgba(217, 70, 143, 0.35)', maxHeight: '92vh', overflowY: 'auto' }}>
                   <button 
                     type="button" 
                     onClick={() => setEditingRewardConfig(null)}
@@ -7561,9 +7619,9 @@ function App() {
                   </button>
 
                   <h3 style={{ margin: '0 0 6px 0', fontSize: '1.25rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Settings size={20} color="#A855F7" /> Ajustes de Canje
+                    <Settings size={20} color="#d9468f" /> Ajustes de Canje
                   </h3>
-                  <div style={{ fontSize: '0.95rem', color: '#C084FC', fontWeight: 800, marginBottom: '18px', padding: '6px 12px', background: 'rgba(168, 85, 247, 0.1)', borderRadius: '8px', border: '1px solid rgba(168, 85, 247, 0.25)', display: 'inline-block' }}>
+                  <div style={{ fontSize: '0.95rem', color: '#e879a8', fontWeight: 800, marginBottom: '18px', padding: '6px 12px', background: 'rgba(217, 70, 143, 0.1)', borderRadius: '8px', border: '1px solid rgba(217, 70, 143, 0.25)', display: 'inline-block' }}>
                     {editingRewardConfig.name}
                   </div>
 
@@ -7678,7 +7736,7 @@ function App() {
                       <button
                         type="submit"
                         className="btn-submit"
-                        style={{ flex: 1, padding: '10px', background: '#A855F7', color: '#fff', fontWeight: 600 }}
+                        style={{ flex: 1, padding: '10px', background: '#d9468f', color: '#fff', fontWeight: 600 }}
                       >
                         Guardar Ajustes
                       </button>
@@ -7690,7 +7748,7 @@ function App() {
 
             {showTwitchTokenModal && (
               <div className="modal-overlay animate-fade-in" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, backdropFilter: 'blur(4px)' }}>
-                <div className="card animate-slide-down" style={{ width: '90%', maxWidth: '540px', padding: '28px', position: 'relative', border: '1px solid rgba(168, 85, 247, 0.4)', maxHeight: '90vh', overflowY: 'auto' }}>
+                <div className="card animate-slide-down" style={{ width: '90%', maxWidth: '540px', padding: '28px', position: 'relative', border: '1px solid rgba(217, 70, 143, 0.35)', maxHeight: '90vh', overflowY: 'auto' }}>
                   <button 
                     type="button" 
                     onClick={() => setShowTwitchTokenModal(false)}
@@ -7700,7 +7758,7 @@ function App() {
                   </button>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                    <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'linear-gradient(135deg, #9146FF, #772CE8)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', boxShadow: '0 4px 12px rgba(145, 70, 255, 0.4)' }}>
+                    <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#d9468f', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', boxShadow: '0 4px 12px rgba(217, 70, 143, 0.35)' }}>
                       <Key size={22} />
                     </div>
                     <div>
@@ -7713,8 +7771,8 @@ function App() {
                     </div>
                   </div>
 
-                  <div style={{ background: 'rgba(145, 70, 255, 0.1)', border: '1px solid rgba(145, 70, 255, 0.3)', borderRadius: '10px', padding: '14px', marginBottom: '18px', fontSize: '0.84rem', color: '#e2e8f0', lineHeight: 1.5 }}>
-                    <strong style={{ color: '#C084FC', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                  <div style={{ background: 'rgba(217, 70, 143, 0.1)', border: '1px solid rgba(217, 70, 143, 0.3)', borderRadius: '10px', padding: '14px', marginBottom: '18px', fontSize: '0.84rem', color: '#e2e8f0', lineHeight: 1.5 }}>
+                    <strong style={{ color: '#e879a8', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
                       <AlertCircle size={15} /> Requisitos de Twitch para Canjes, Bits y Subs:
                     </strong>
                     Para que el Bot detecte automáticamente <strong>Puntos de Canal, Bits y Suscripciones/Regalos</strong>, el token debe ser generado con la cuenta de la streamer (<strong>@eviltokkii</strong>) autorizando los permisos: <code>channel:read:redemptions</code>, <code>bits:read</code> y <code>channel:read:subscriptions</code>.
@@ -7734,14 +7792,14 @@ function App() {
                         alignItems: 'center',
                         justifyContent: 'center',
                         gap: '8px',
-                        background: 'linear-gradient(135deg, #9146FF, #772CE8)',
+                        background: '#d9468f',
                         color: '#fff',
                         padding: '11px 16px',
                         borderRadius: '8px',
                         fontWeight: 700,
                         fontSize: '0.88rem',
                         textDecoration: 'none',
-                        boxShadow: '0 4px 14px rgba(145, 70, 255, 0.3)'
+                        boxShadow: '0 4px 14px rgba(217, 70, 143, 0.3)'
                       }}
                     >
                       <ExternalLink size={16} /> Abrir TwitchTokenGenerator para @eviltokkii
@@ -7761,7 +7819,7 @@ function App() {
                         <button
                           type="button"
                           onClick={() => validateBroadcasterToken(broadcasterTokenInput)}
-                          style={{ background: 'none', border: 'none', color: '#A855F7', fontSize: '0.75rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}
+                          style={{ background: 'none', border: 'none', color: '#d9468f', fontSize: '0.75rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}
                         >
                           <RefreshCw size={12} /> {isTestingToken ? 'Comprobando...' : 'Re-verificar'}
                         </button>
@@ -7786,7 +7844,7 @@ function App() {
                     <div style={{ background: 'var(--bg-card-hover)', border: '1px solid var(--border)', borderRadius: '10px', padding: '14px', marginBottom: '20px' }}>
                       <div style={{ fontSize: '0.82rem', fontWeight: 700, marginBottom: '8px', color: 'var(--text-main)', display: 'flex', justifyContent: 'space-between' }}>
                         <span>Diagnóstico del Token:</span>
-                        <span style={{ color: broadcasterTokenValidation.valid ? '#22c55e' : '#ef4444' }}>
+                        <span style={{ color: broadcasterTokenValidation.valid ? '#d9468f' : '#9ca3af' }}>
                           {broadcasterTokenValidation.valid ? '✅ Token Válido' : '❌ Token Inválido o Expirado'}
                         </span>
                       </div>
@@ -7795,41 +7853,41 @@ function App() {
                         <div style={{ display: 'grid', gap: '6px', fontSize: '0.78rem' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                             <span style={{ color: 'var(--text-muted)' }}>Cuenta autorizada:</span>
-                            <strong style={{ color: broadcasterTokenValidation.isBroadcaster ? '#22c55e' : '#f59e0b' }}>
+                            <strong style={{ color: broadcasterTokenValidation.isBroadcaster ? '#d9468f' : '#d9468f' }}>
                               @{broadcasterTokenValidation.login} {broadcasterTokenValidation.isBroadcaster ? '(Streamer Propietario ✅)' : '(Moderador / Bot ⚠️)'}
                             </strong>
                           </div>
 
                           {!broadcasterTokenValidation.isBroadcaster && (
-                            <div style={{ color: '#f59e0b', fontSize: '0.74rem', background: 'rgba(245, 158, 11, 0.1)', padding: '6px 8px', borderRadius: '6px', margin: '4px 0' }}>
+                            <div style={{ color: '#d9468f', fontSize: '0.74rem', background: 'rgba(217, 70, 143, 0.1)', padding: '6px 8px', borderRadius: '6px', margin: '4px 0' }}>
                               ⚠️ Este token pertenece a <strong>@{broadcasterTokenValidation.login}</strong>. Para recibir los canjes de puntos de canal, el token debe pertenecer a <strong>@eviltokkii</strong>.
                             </div>
                           )}
 
                           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                             <span style={{ color: 'var(--text-muted)' }}>Puntos de Canal (channel:read:redemptions):</span>
-                            <strong style={{ color: broadcasterTokenValidation.hasRedemptions ? '#22c55e' : '#ef4444' }}>
+                            <strong style={{ color: broadcasterTokenValidation.hasRedemptions ? '#d9468f' : '#9ca3af' }}>
                               {broadcasterTokenValidation.hasRedemptions ? '✅ ACTIVO' : '❌ FALTA ESTE PERMISO'}
                             </strong>
                           </div>
 
                           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                             <span style={{ color: 'var(--text-muted)' }}>Donaciones de Bits (bits:read):</span>
-                            <strong style={{ color: broadcasterTokenValidation.hasBits ? '#22c55e' : '#f59e0b' }}>
+                            <strong style={{ color: broadcasterTokenValidation.hasBits ? '#d9468f' : '#d9468f' }}>
                               {broadcasterTokenValidation.hasBits ? '✅ ACTIVO' : '⚠️ FALTA PERMISO BITS'}
                             </strong>
                           </div>
 
                           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                             <span style={{ color: 'var(--text-muted)' }}>Subs y Regalos (channel:read:subscriptions):</span>
-                            <strong style={{ color: broadcasterTokenValidation.hasSubscriptions ? '#22c55e' : '#f59e0b' }}>
+                            <strong style={{ color: broadcasterTokenValidation.hasSubscriptions ? '#d9468f' : '#d9468f' }}>
                               {broadcasterTokenValidation.hasSubscriptions ? '✅ ACTIVO' : '⚠️ FALTA PERMISO SUBS'}
                             </strong>
                           </div>
 
                           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                             <span style={{ color: 'var(--text-muted)' }}>Permiso Chat / Anuncios:</span>
-                            <span style={{ color: broadcasterTokenValidation.hasChat ? '#22c55e' : 'var(--text-muted)' }}>
+                            <span style={{ color: broadcasterTokenValidation.hasChat ? '#d9468f' : 'var(--text-muted)' }}>
                               {broadcasterTokenValidation.hasChat ? '✅ Listo para chat' : 'No incluido'}
                             </span>
                           </div>
@@ -7853,7 +7911,7 @@ function App() {
                       className="btn-submit"
                       onClick={handleSaveBroadcasterToken}
                       disabled={!broadcasterTokenInput.trim()}
-                      style={{ flex: 1.4, padding: '10px', background: 'linear-gradient(135deg, #A855F7, #7C3AED)', color: '#fff', fontWeight: 800 }}
+                      style={{ flex: 1.4, padding: '10px', background: '#d9468f', color: '#fff', fontWeight: 800 }}
                     >
                       Guardar y Conectar
                     </button>
@@ -7874,7 +7932,7 @@ function App() {
               <button 
                 className="btn-submit"
                 onClick={handleAddMostStreamedItem}
-                style={{ width: 'auto', padding: '10px 20px', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '8px', background: 'linear-gradient(135deg, var(--primary), #ec4899)', fontWeight: 700 }}
+                style={{ width: 'auto', padding: '10px 20px', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '8px', background: 'linear-gradient(135deg, var(--primary), #d9468f)', fontWeight: 700 }}
               >
                 <Plus size={18} /> Añadir Juego
               </button>
@@ -7936,9 +7994,9 @@ function App() {
                           position: 'absolute',
                           top: '16px',
                           right: '16px',
-                          background: 'rgba(239, 68, 68, 0.12)',
-                          border: '1px solid rgba(239, 68, 68, 0.3)',
-                          color: '#ef4444',
+                          background: 'rgba(255, 255, 255, 0.06)',
+                          border: '1px solid rgba(255, 255, 255, 0.14)',
+                          color: '#9ca3af',
                           padding: '6px 12px',
                           borderRadius: '8px',
                           cursor: 'pointer',
@@ -7990,7 +8048,7 @@ function App() {
                           position: 'absolute',
                           top: '10px',
                           left: '10px',
-                          background: 'linear-gradient(135deg, var(--primary), #772ce8)',
+                          background: 'linear-gradient(135deg, var(--primary), #d9468f)',
                           color: '#fff',
                           fontWeight: 800,
                           fontSize: '0.8rem',
@@ -8046,7 +8104,7 @@ function App() {
                             <label 
                               style={{
                                 padding: '0 16px',
-                                background: 'linear-gradient(135deg, #0284c7, #2563eb)',
+                                background: '#d9468f',
                                 color: '#fff',
                                 borderRadius: '8px',
                                 fontWeight: 700,
@@ -8101,11 +8159,11 @@ function App() {
                               display: 'flex', 
                               alignItems: 'center', 
                               gap: '8px',
-                              background: 'linear-gradient(135deg, var(--primary), #772ce8)',
+                              background: 'linear-gradient(135deg, var(--primary), #d9468f)',
                               color: '#fff',
                               borderRadius: '10px',
                               fontWeight: 700,
-                              boxShadow: '0 4px 15px rgba(236, 72, 153, 0.3)'
+                              boxShadow: '0 4px 15px rgba(217, 70, 143, 0.3)'
                             }} 
                             onClick={() => saveMostStreamedItem(item)}
                             disabled={submittingId === item.id}
@@ -8258,7 +8316,7 @@ function App() {
                   <button
                     onClick={() => resetMinigameToDefault(activeMinigameTab)}
                     className="btn-submit"
-                    style={{ width: '100%', padding: '8px 16px', margin: 0, background: 'rgba(239, 68, 68, 0.1)', color: '#EF4444', border: '1px solid rgba(239, 68, 68, 0.2)' }}
+                    style={{ width: '100%', padding: '8px 16px', margin: 0, background: 'rgba(255, 255, 255, 0.06)', color: '#9ca3af', border: '1px solid rgba(255, 255, 255, 0.06)' }}
                     disabled={loadingMinigames || isSavingMinigame}
                   >
                     ⚠️ Restaurar Defectos
@@ -8350,8 +8408,8 @@ function App() {
                                 borderRadius: '4px',
                                 fontWeight: 'bold',
                                 width: 'fit-content',
-                                background: item.role === 'killer' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
-                                color: item.role === 'killer' ? '#EF4444' : '#10B981',
+                                background: item.role === 'killer' ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.06)',
+                                color: item.role === 'killer' ? '#9ca3af' : '#d9468f',
                                 textTransform: 'uppercase'
                               }}>
                                 {item.role === 'killer' ? 'Asesino' : 'Superviviente'}
@@ -8372,9 +8430,9 @@ function App() {
                                   width: 'auto', 
                                   padding: '4px 12px', 
                                   fontSize: '0.8rem',
-                                  background: 'rgba(239, 68, 68, 0.1)',
-                                  color: '#EF4444',
-                                  border: '1px solid rgba(239, 68, 68, 0.2)'
+                                  background: 'rgba(255, 255, 255, 0.06)',
+                                  color: '#9ca3af',
+                                  border: '1px solid rgba(255, 255, 255, 0.06)'
                                 }}
                                 onClick={() => deleteMinigameItem(originalIdx)}
                               >
@@ -8446,9 +8504,9 @@ function App() {
                                             padding: '4px 8px',
                                             borderRadius: '4px',
                                             fontSize: '0.8rem',
-                                            background: isCorrect ? 'rgba(34, 197, 94, 0.12)' : 'rgba(255, 255, 255, 0.02)',
-                                            border: isCorrect ? '1px solid rgba(34, 197, 94, 0.4)' : '1px solid rgba(255, 255, 255, 0.05)',
-                                            color: isCorrect ? '#4ADE80' : 'var(--text-muted)'
+                                            background: isCorrect ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.02)',
+                                            border: isCorrect ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(255, 255, 255, 0.05)',
+                                            color: isCorrect ? '#e879a8' : 'var(--text-muted)'
                                           }}
                                         >
                                           {isCorrect ? '✅ ' : '• '} {opt}
@@ -8531,9 +8589,9 @@ function App() {
                                             padding: '4px 8px',
                                             borderRadius: '4px',
                                             fontSize: '0.8rem',
-                                            background: isCorrect ? 'rgba(34, 197, 94, 0.12)' : 'rgba(255, 255, 255, 0.02)',
-                                            border: isCorrect ? '1px solid rgba(34, 197, 94, 0.4)' : '1px solid rgba(255, 255, 255, 0.05)',
-                                            color: isCorrect ? '#4ADE80' : 'var(--text-muted)'
+                                            background: isCorrect ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.02)',
+                                            border: isCorrect ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(255, 255, 255, 0.05)',
+                                            color: isCorrect ? '#e879a8' : 'var(--text-muted)'
                                           }}
                                         >
                                           {isCorrect ? '✅ ' : '• '} {opt}
@@ -8586,8 +8644,8 @@ function App() {
                                     padding: '2px 6px',
                                     borderRadius: '4px',
                                     fontWeight: 'bold',
-                                    background: item.role === 'killer' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
-                                    color: item.role === 'killer' ? '#EF4444' : '#10B981',
+                                    background: item.role === 'killer' ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.06)',
+                                    color: item.role === 'killer' ? '#9ca3af' : '#d9468f',
                                     textTransform: 'uppercase'
                                   }}>
                                     {item.role === 'killer' ? 'Asesino' : 'Superviviente'}
@@ -8619,7 +8677,7 @@ function App() {
                               )}
 
                               {activeMinigameTab === 'music' && (
-                                <span style={{ fontSize: '0.75rem', color: '#38BDF8', fontFamily: 'monospace' }}>
+                                <span style={{ fontSize: '0.75rem', color: '#e879a8', fontFamily: 'monospace' }}>
                                   YT: {item.youtubeId}
                                 </span>
                               )}
@@ -8725,9 +8783,9 @@ function App() {
                                         padding: '6px 10px',
                                         borderRadius: '6px',
                                         fontSize: '0.85rem',
-                                        background: isCorrect ? 'rgba(34, 197, 94, 0.12)' : 'rgba(255, 255, 255, 0.02)',
-                                        border: isCorrect ? '1px solid rgba(34, 197, 94, 0.4)' : '1px solid rgba(255, 255, 255, 0.05)',
-                                        color: isCorrect ? '#4ADE80' : 'var(--text-muted)'
+                                        background: isCorrect ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.02)',
+                                        border: isCorrect ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(255, 255, 255, 0.05)',
+                                        color: isCorrect ? '#e879a8' : 'var(--text-muted)'
                                       }}
                                     >
                                       {isCorrect ? '✅ ' : '• '} {opt}
@@ -8746,9 +8804,9 @@ function App() {
                                 width: 'auto', 
                                 padding: '6px 16px', 
                                 fontSize: '0.85rem',
-                                background: 'rgba(239, 68, 68, 0.1)',
-                                color: '#EF4444',
-                                border: '1px solid rgba(239, 68, 68, 0.2)'
+                                background: 'rgba(255, 255, 255, 0.06)',
+                                color: '#9ca3af',
+                                border: '1px solid rgba(255, 255, 255, 0.06)'
                               }}
                               onClick={() => deleteMinigameItem(originalIdx)}
                             >
@@ -8823,26 +8881,6 @@ function App() {
               supabase={supabase} 
               triggerToast={triggerToast} 
               sessionEmail={sessionEmail}
-            />
-          </div>
-        ) : view === 'view_bot_credentials' ? (
-          <div className="builder-view" style={{ maxWidth: '1400px', width: '95%', margin: '0 auto' }}>
-            <div className="builder-header animate-slide-down">
-              <button className="btn-back" onClick={() => setView('home')}>
-                <ChevronLeft size={18} /> Volver
-              </button>
-            </div>
-            <BotCredentialsManager 
-              supabase={supabase} 
-              triggerToast={triggerToast} 
-              isBotConnected={isBotConnected}
-              connectTwitchBot={connectTwitchBot}
-              disconnectTwitchBot={disconnectTwitchBot}
-              enviarMensajeTwitch={enviarMensajeTwitch}
-              botLogs={botLogs}
-              setBotLogs={setBotLogs}
-              eventSubStatus={eventSubStatus}
-              connectTwitchEventSub={connectTwitchEventSub}
             />
           </div>
         ) : view === 'view_birthdays' ? (

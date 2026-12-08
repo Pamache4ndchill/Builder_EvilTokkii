@@ -217,7 +217,7 @@ export default function BotCredentialsManager({
             {/* Header Card */}
             <div className="card animate-slide-down" style={{ padding: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                    <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: 'linear-gradient(135deg, #9146FF, #772CE8)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', boxShadow: '0 8px 20px rgba(145, 70, 255, 0.35)' }}>
+                    <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: '#d9468f', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', boxShadow: '0 8px 20px rgba(217, 70, 143, 0.35)' }}>
                         <Key size={26} />
                     </div>
                     <div>
@@ -238,13 +238,13 @@ export default function BotCredentialsManager({
                         gap: '8px',
                         padding: '8px 18px',
                         borderRadius: '30px',
-                        background: isBotConnected ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                        border: isBotConnected ? '1px solid rgba(34, 197, 94, 0.4)' : '1px solid rgba(239, 68, 68, 0.4)',
-                        color: isBotConnected ? '#22c55e' : '#ef4444',
+                        background: isBotConnected ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.06)',
+                        border: isBotConnected ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(255, 255, 255, 0.14)',
+                        color: isBotConnected ? '#d9468f' : '#9ca3af',
                         fontWeight: 700,
                         fontSize: '0.85rem'
                     }}>
-                        <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: isBotConnected ? '#22c55e' : '#ef4444', boxShadow: isBotConnected ? '0 0 10px #22c55e' : 'none' }}></span>
+                        <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: isBotConnected ? '#d9468f' : '#9ca3af', boxShadow: isBotConnected ? '0 0 10px #d9468f' : 'none' }}></span>
                         {isBotConnected ? ('BOT CONECTADO: @' + botUsername.toUpperCase()) : 'BOT DESCONECTADO'}
                     </div>
 
@@ -255,9 +255,9 @@ export default function BotCredentialsManager({
                             style={{ 
                                 width: 'auto', 
                                 padding: '8px 20px', 
-                                background: 'rgba(239, 68, 68, 0.15)', 
-                                border: '1px solid rgba(239, 68, 68, 0.4)', 
-                                color: '#EF4444', 
+                                background: 'rgba(255, 255, 255, 0.06)', 
+                                border: '1px solid rgba(255, 255, 255, 0.14)', 
+                                color: '#9ca3af', 
                                 fontSize: '0.85rem',
                                 fontWeight: 800,
                                 borderRadius: '10px',
@@ -281,7 +281,7 @@ export default function BotCredentialsManager({
                             style={{ 
                                 width: 'auto', 
                                 padding: '8px 22px', 
-                                background: 'linear-gradient(135deg, #10B981, #059669)', 
+                                background: '#d9468f', 
                                 color: '#fff', 
                                 fontSize: '0.85rem', 
                                 fontWeight: 800,
@@ -290,7 +290,7 @@ export default function BotCredentialsManager({
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: '6px',
-                                boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)'
+                                boxShadow: '0 4px 14px rgba(255, 255, 255, 0.14)'
                             }}
                             onClick={() => {
                                 localStorage.setItem('twitch_bot_enabled', 'true');
@@ -311,7 +311,7 @@ export default function BotCredentialsManager({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                     <div className="card animate-slide-down" style={{ padding: '24px' }}>
                         <h3 style={{ margin: '0 0 18px 0', fontSize: '1.15rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <Bot size={18} color="#9146FF" /> Datos de Acceso de la Cuenta Bot
+                            <Bot size={18} color="#d9468f" /> Datos de Acceso de la Cuenta Bot
                         </h3>
 
                         <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -374,7 +374,7 @@ export default function BotCredentialsManager({
                                         href="https://twitchtokengenerator.com/?scope=chat:read+chat:edit+moderator:manage:announcements+channel:read:redemptions"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        style={{ color: '#9146FF', fontSize: '0.75rem', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}
+                                        style={{ color: '#d9468f', fontSize: '0.75rem', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}
                                     >
                                         <ExternalLink size={12} /> Generar Token (con Permisos de Canjes y Chat)
                                     </a>
@@ -402,26 +402,26 @@ export default function BotCredentialsManager({
                                 {/* Scopes validation badges */}
                                 {tokenValidation && tokenValidation.valid && (
                                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
-                                        <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '12px', background: !tokenValidation.isBroadcaster ? 'rgba(145, 70, 255, 0.18)' : 'rgba(245, 158, 11, 0.18)', color: !tokenValidation.isBroadcaster ? '#c084fc' : '#f59e0b', border: !tokenValidation.isBroadcaster ? '1px solid rgba(145, 70, 255, 0.4)' : '1px solid rgba(245, 158, 11, 0.4)', fontWeight: 700 }}>
+                                        <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '12px', background: !tokenValidation.isBroadcaster ? 'rgba(217, 70, 143, 0.18)' : 'rgba(217, 70, 143, 0.18)', color: !tokenValidation.isBroadcaster ? '#e879a8' : '#d9468f', border: !tokenValidation.isBroadcaster ? '1px solid rgba(217, 70, 143, 0.35)' : '1px solid rgba(217, 70, 143, 0.35)', fontWeight: 700 }}>
                                             🤖 Cuenta del Token: @{tokenValidation.login}
                                         </span>
-                                        <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '12px', background: tokenValidation.hasChat ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)', color: tokenValidation.hasChat ? '#22c55e' : '#ef4444', border: tokenValidation.hasChat ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid rgba(239, 68, 68, 0.3)' }}>
+                                        <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '12px', background: tokenValidation.hasChat ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.06)', color: tokenValidation.hasChat ? '#d9468f' : '#9ca3af', border: tokenValidation.hasChat ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(255, 255, 255, 0.14)' }}>
                                             {tokenValidation.hasChat ? '💬 Chat: OK' : '💬 Falta chat:read/edit'}
                                         </span>
-                                        <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '12px', background: tokenValidation.hasAnnounce ? 'rgba(34, 197, 94, 0.15)' : 'rgba(245, 158, 11, 0.15)', color: tokenValidation.hasAnnounce ? '#22c55e' : '#f59e0b', border: tokenValidation.hasAnnounce ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid rgba(245, 158, 11, 0.3)' }}>
+                                        <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '12px', background: tokenValidation.hasAnnounce ? 'rgba(255, 255, 255, 0.06)' : 'rgba(217, 70, 143, 0.15)', color: tokenValidation.hasAnnounce ? '#d9468f' : '#d9468f', border: tokenValidation.hasAnnounce ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(217, 70, 143, 0.3)' }}>
                                             {tokenValidation.hasAnnounce ? '📢 Anuncios /announce: OK' : '📢 Sin permisos /announce'}
                                         </span>
                                     </div>
                                 )}
 
                                 {tokenValidation && tokenValidation.valid && tokenValidation.isBroadcaster && (
-                                    <div style={{ marginTop: '6px', fontSize: '0.72rem', color: '#f59e0b', background: 'rgba(245, 158, 11, 0.08)', padding: '6px 10px', borderRadius: '6px', border: '1px solid rgba(245, 158, 11, 0.25)' }}>
+                                    <div style={{ marginTop: '6px', fontSize: '0.72rem', color: '#d9468f', background: 'rgba(217, 70, 143, 0.08)', padding: '6px 10px', borderRadius: '6px', border: '1px solid rgba(217, 70, 143, 0.25)' }}>
                                         ⚠️ Este token pertenece a la streamer (<strong>@{tokenValidation.login}</strong>), por lo que los mensajes en el chat saldrán como ella y no como <strong>@{botUsername || 'EmiliaMaria_exe'}</strong>. Genera el token iniciando sesión en Twitch con la cuenta del Bot.
                                     </div>
                                 )}
 
                                 {tokenValidation && tokenValidation.valid && !tokenValidation.isBroadcaster && (
-                                    <div style={{ marginTop: '6px', fontSize: '0.72rem', color: '#34d399', background: 'rgba(16, 185, 129, 0.08)', padding: '6px 10px', borderRadius: '6px', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
+                                    <div style={{ marginTop: '6px', fontSize: '0.72rem', color: '#e879a8', background: 'rgba(255, 255, 255, 0.06)', padding: '6px 10px', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
                                         ✅ Los mensajes y anuncios del chat saldrán correctamente como <strong>@{tokenValidation.login}</strong>. Los canjes de puntos de canal de <strong>@{botChannel || 'eviltokkii'}</strong> se gestionan de forma independiente con el token de la streamer.
                                     </div>
                                 )}
@@ -437,7 +437,7 @@ export default function BotCredentialsManager({
                                     type="submit"
                                     className="btn-submit"
                                     style={{
-                                        background: 'linear-gradient(135deg, #9146FF, #772CE8)',
+                                        background: '#d9468f',
                                         color: '#fff',
                                         fontWeight: 800,
                                         borderRadius: '10px',
@@ -446,7 +446,7 @@ export default function BotCredentialsManager({
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         gap: '8px',
-                                        boxShadow: '0 4px 15px rgba(145, 70, 255, 0.3)'
+                                        boxShadow: '0 4px 15px rgba(217, 70, 143, 0.3)'
                                     }}
                                     disabled={isSaving}
                                 >
@@ -459,9 +459,9 @@ export default function BotCredentialsManager({
                     </div>
 
                     {/* Color Picker Card */}
-                    <div className="card animate-slide-down" style={{ padding: '20px', border: '1px solid rgba(236, 72, 153, 0.35)', background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.08) 0%, rgba(15, 23, 42, 0.8) 100%)' }}>
+                    <div className="card animate-slide-down" style={{ padding: '20px', border: '1px solid rgba(217, 70, 143, 0.35)', background: 'linear-gradient(135deg, rgba(217, 70, 143, 0.08) 0%, var(--bg-input) 100%)' }}>
                         <h4 style={{ margin: '0 0 10px 0', fontSize: '1rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <Palette size={18} color="#EC4899" /> Color del Nombre en el Chat de Twitch
+                            <Palette size={18} color="#d9468f" /> Color del Nombre en el Chat de Twitch
                         </h4>
                         <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: '0 0 14px 0' }}>
                             Elige el color con el que <strong>@{botUsername || 'EmiliaMaria_exe'}</strong> aparecerá en todos los chats:
@@ -538,7 +538,7 @@ export default function BotCredentialsManager({
                                 style={{
                                     width: 'auto',
                                     padding: '0 20px',
-                                    background: 'linear-gradient(135deg, #EC4899, #F43F5E)',
+                                    background: '#d9468f',
                                     color: '#fff',
                                     borderRadius: '8px',
                                     fontSize: '0.82rem',
@@ -559,7 +559,7 @@ export default function BotCredentialsManager({
                     {/* Test Chat Message Card */}
                     <div className="card animate-slide-down" style={{ padding: '20px' }}>
                         <h4 style={{ margin: '0 0 10px 0', fontSize: '0.95rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <Send size={15} color="#9146FF" /> Enviar Mensaje de Prueba al Chat
+                            <Send size={15} color="#d9468f" /> Enviar Mensaje de Prueba al Chat
                         </h4>
                         <div style={{ display: 'flex', gap: '10px' }}>
                             <input 
@@ -572,7 +572,7 @@ export default function BotCredentialsManager({
                             <button
                                 type="button"
                                 className="btn-submit"
-                                style={{ width: 'auto', padding: '0 18px', background: '#9146FF', color: '#fff', borderRadius: '8px', fontSize: '0.82rem', fontWeight: 700 }}
+                                style={{ width: 'auto', padding: '0 18px', background: '#d9468f', color: '#fff', borderRadius: '8px', fontSize: '0.82rem', fontWeight: 700 }}
                                 onClick={handleSendTest}
                                 disabled={!isBotConnected || !testMessage.trim()}
                             >
@@ -586,8 +586,8 @@ export default function BotCredentialsManager({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                     
                     {/* Instructions Card */}
-                    <div className="card animate-slide-down" style={{ padding: '20px', background: 'rgba(145, 70, 255, 0.05)', border: '1px solid rgba(145, 70, 255, 0.25)' }}>
-                        <h4 style={{ margin: '0 0 10px 0', fontSize: '0.95rem', color: '#9146FF', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div className="card animate-slide-down" style={{ padding: '20px', background: 'rgba(217, 70, 143, 0.05)', border: '1px solid rgba(217, 70, 143, 0.25)' }}>
+                        <h4 style={{ margin: '0 0 10px 0', fontSize: '0.95rem', color: '#d9468f', display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <ShieldCheck size={16} /> ¿Cómo funciona la conexión permanente?
                         </h4>
                         <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: '1.6' }}>
@@ -602,7 +602,7 @@ export default function BotCredentialsManager({
                     <div className="card animate-slide-down" style={{ padding: '20px', display: 'flex', flexDirection: 'column', height: '360px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                             <h4 style={{ margin: 0, fontSize: '0.95rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <Terminal size={15} color="#38bdf8" /> Registro de Conexión en Vivo
+                                <Terminal size={15} color="#e879a8" /> Registro de Conexión en Vivo
                             </h4>
                             {setBotLogs && (
                                 <button
@@ -629,7 +629,7 @@ export default function BotCredentialsManager({
                             gap: '4px'
                         }}>
                             {(botLogs || []).map((log, idx) => (
-                                <div key={idx} style={{ lineHeight: 1.4, color: log.includes('Error') ? '#ef4444' : log.includes('¡Conectado') ? '#22c55e' : log.includes('Cumpleaños') ? '#ec4899' : '#94a3b8' }}>
+                                <div key={idx} style={{ lineHeight: 1.4, color: log.includes('Error') ? '#9ca3af' : log.includes('¡Conectado') ? '#d9468f' : log.includes('Cumpleaños') ? '#d9468f' : '#94a3b8' }}>
                                     {log}
                                 </div>
                             ))}

@@ -6,24 +6,24 @@ import {
 } from 'lucide-react';
 
 const PERMISSION_COLUMNS = [
-    { key: 'approved', label: 'Acceso al Builder', desc: 'Permite iniciar sesión', color: '#10B981', isMain: true },
+    { key: 'approved', label: 'Acceso al Builder', desc: 'Permite iniciar sesión', color: '#d9468f', isMain: true },
     // 1. Bot para Twitch (Verde)
-    { key: 'access_birthdays', label: 'Cumpleaños', desc: 'Felicitaciones automáticas de viewers', color: '#10B981' },
-    { key: 'access_scheduled_messages', label: 'Mensajes Programados (y Bot)', desc: 'Temporizadores y credenciales de EmiliaMaria_exe', color: '#10B981' },
-    { key: 'access_commands', label: 'Comandos del Chat', desc: 'Comandos de pelea y diversión', color: '#10B981' },
+    { key: 'access_birthdays', label: 'Cumpleaños', desc: 'Felicitaciones automáticas de viewers', color: '#d9468f' },
+    { key: 'access_scheduled_messages', label: 'Mensajes Programados (y Bot)', desc: 'Temporizadores y credenciales de EmiliaMaria_exe', color: '#d9468f' },
+    { key: 'access_commands', label: 'Comandos del Chat', desc: 'Comandos de pelea y diversión', color: '#d9468f' },
     // 2. Herramientas de la Web (Rosa)
-    { key: 'access_events', label: 'Crear Sorteo o Evento', desc: 'Creación de eventos y sorteos', color: '#EC4899' },
-    { key: 'access_participations', label: 'Gestionar Participaciones', desc: 'Revisar inscritos a eventos y sorteos', color: '#EC4899' },
-    { key: 'access_most_streamed', label: 'Lo más Streameable', desc: 'Juegos destacados web', color: '#EC4899' },
-    { key: 'access_minigames', label: 'Minijuegos', desc: 'Banco de preguntas y dinámicas', color: '#EC4899' },
-    { key: 'access_tierlists', label: 'Contenido Tierlists', desc: 'Edición de personajes de tierlists', color: '#EC4899' },
-    { key: 'access_ruleta_sangrienta', label: 'Ruleta Sangrienta', desc: 'Doble ruleta temática con overlay OBS', color: '#F472B6' },
+    { key: 'access_events', label: 'Crear Sorteo o Evento', desc: 'Creación de eventos y sorteos', color: '#d9468f' },
+    { key: 'access_participations', label: 'Gestionar Participaciones', desc: 'Revisar inscritos a eventos y sorteos', color: '#d9468f' },
+    { key: 'access_most_streamed', label: 'Lo más Streameable', desc: 'Juegos destacados web', color: '#d9468f' },
+    { key: 'access_minigames', label: 'Minijuegos', desc: 'Banco de preguntas y dinámicas', color: '#d9468f' },
+    { key: 'access_tierlists', label: 'Contenido Tierlists', desc: 'Edición de personajes de tierlists', color: '#d9468f' },
+    { key: 'access_ruleta_sangrienta', label: 'Ruleta Sangrienta', desc: 'Doble ruleta temática con overlay OBS', color: '#e879a8' },
     // 3. Herramientas Twitch (Celeste)
-    { key: 'access_ruleta', label: 'Ruleta de Sorteos', desc: 'Ruleta animada en directo', color: '#38BDF8' },
-    { key: 'access_twitch_giveaway', label: 'Sorteo en Vivo (Chat)', desc: 'Sorteo por palabras clave en el chat', color: '#38BDF8' },
-    { key: 'access_twitch', label: 'Inscripciones por Canje (y EvilTokkii)', desc: 'Reclamos de puntos de canal y token de streamer', color: '#38BDF8' },
-    { key: 'access_song_request', label: 'Song Request (Configuración Total)', desc: 'Spotify, comando Twitch, overlay OBS y cola', color: '#1DB954' },
-    { key: 'access_song_request_queue', label: 'Song Request (Solo Cola de Canciones)', desc: 'Gestionar, agregar y quitar peticiones', color: '#38BDF8' }
+    { key: 'access_ruleta', label: 'Ruleta de Sorteos', desc: 'Ruleta animada en directo', color: '#e879a8' },
+    { key: 'access_twitch_giveaway', label: 'Sorteo en Vivo (Chat)', desc: 'Sorteo por palabras clave en el chat', color: '#e879a8' },
+    { key: 'access_twitch', label: 'Inscripciones por Canje (y EvilTokkii)', desc: 'Reclamos de puntos de canal y token de streamer', color: '#e879a8' },
+    { key: 'access_song_request', label: 'Song Request (Configuración Total)', desc: 'Spotify, comando Twitch, overlay OBS y cola', color: '#d9468f' },
+    { key: 'access_song_request_queue', label: 'Song Request (Solo Cola de Canciones)', desc: 'Gestionar, agregar y quitar peticiones', color: '#e879a8' }
 ];
 
 export default function UserPermissionsManager({ supabase, triggerToast, sessionEmail }) {
@@ -234,7 +234,7 @@ export default function UserPermissionsManager({ supabase, triggerToast, session
             {/* Header Card */}
             <div className="card animate-slide-down" style={{ padding: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                    <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: 'linear-gradient(135deg, #F59E0B, #D97706)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000', boxShadow: '0 8px 20px rgba(245, 158, 11, 0.35)' }}>
+                    <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: '#d9468f', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000', boxShadow: '0 8px 20px rgba(217, 70, 143, 0.35)' }}>
                         <Crown size={28} />
                     </div>
                     <div>
@@ -263,7 +263,7 @@ export default function UserPermissionsManager({ supabase, triggerToast, session
                         type="button"
                         onClick={() => setIsAddModalOpen(true)}
                         className="btn-submit"
-                        style={{ width: 'auto', padding: '10px 20px', background: 'linear-gradient(135deg, #F59E0B, #D97706)', color: '#000', fontWeight: 800, borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}
+                        style={{ width: 'auto', padding: '10px 20px', background: '#d9468f', color: '#000', fontWeight: 800, borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}
                     >
                         <Plus size={18} /> Añadir Usuario
                     </button>
@@ -314,17 +314,17 @@ export default function UserPermissionsManager({ supabase, triggerToast, session
                                             cursor: 'pointer',
                                             borderRadius: '12px',
                                             background: isSelected 
-                                                ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(15, 23, 42, 0.95))' 
+                                                ? 'linear-gradient(135deg, rgba(217, 70, 143, 0.15), var(--bg-input))' 
                                                 : 'var(--bg-card)',
                                             border: isSelected 
-                                                ? '1.5px solid #F59E0B' 
+                                                ? '1.5px solid #d9468f' 
                                                 : '1px solid rgba(255, 255, 255, 0.06)',
                                             display: 'flex',
                                             justifyContent: 'space-between',
                                             alignItems: 'center',
                                             gap: '12px',
                                             transition: 'all 0.2s ease',
-                                            boxShadow: isSelected ? '0 6px 20px rgba(245, 158, 11, 0.2)' : 'none'
+                                            boxShadow: isSelected ? '0 6px 20px rgba(217, 70, 143, 0.2)' : 'none'
                                         }}
                                     >
                                         <div style={{ minWidth: 0, flex: 1 }}>
@@ -333,12 +333,12 @@ export default function UserPermissionsManager({ supabase, triggerToast, session
                                                     @{user.username || 'Sin Nombre'}
                                                 </strong>
                                                 {isOwner && (
-                                                    <span style={{ padding: '1px 6px', background: 'rgba(245, 158, 11, 0.2)', color: '#F59E0B', borderRadius: '4px', fontSize: '0.65rem', fontWeight: 800, border: '1px solid rgba(245, 158, 11, 0.4)' }}>
+                                                    <span style={{ padding: '1px 6px', background: 'rgba(217, 70, 143, 0.2)', color: '#d9468f', borderRadius: '4px', fontSize: '0.65rem', fontWeight: 800, border: '1px solid rgba(217, 70, 143, 0.35)' }}>
                                                         SUPERADMIN
                                                     </span>
                                                 )}
                                                 {!user.approved && (
-                                                    <span style={{ padding: '1px 6px', background: 'rgba(239, 68, 68, 0.2)', color: '#EF4444', borderRadius: '4px', fontSize: '0.65rem', fontWeight: 700 }}>
+                                                    <span style={{ padding: '1px 6px', background: 'rgba(255, 255, 255, 0.06)', color: '#9ca3af', borderRadius: '4px', fontSize: '0.65rem', fontWeight: 700 }}>
                                                         Pendiente
                                                     </span>
                                                 )}
@@ -346,12 +346,12 @@ export default function UserPermissionsManager({ supabase, triggerToast, session
                                             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: '3px' }}>
                                                 {user.email}
                                             </div>
-                                            <div style={{ fontSize: '0.72rem', color: '#F59E0B', marginTop: '4px', fontWeight: 600 }}>
+                                            <div style={{ fontSize: '0.72rem', color: '#d9468f', marginTop: '4px', fontWeight: 600 }}>
                                                 {activePermsCount} casillas activas
                                             </div>
                                         </div>
 
-                                        <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: user.approved ? '#10B981' : '#EF4444', boxShadow: user.approved ? '0 0 8px #10B981' : 'none', flexShrink: 0 }} />
+                                        <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: user.approved ? '#d9468f' : '#9ca3af', boxShadow: user.approved ? '0 0 8px #d9468f' : 'none', flexShrink: 0 }} />
                                     </div>
                                 );
                             })
@@ -367,7 +367,7 @@ export default function UserPermissionsManager({ supabase, triggerToast, session
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '18px' }}>
                             <div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#F59E0B' }}>
+                                    <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(217, 70, 143, 0.15)', border: '1px solid rgba(217, 70, 143, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#d9468f' }}>
                                         <Users size={20} />
                                     </div>
                                     <div>
@@ -387,7 +387,7 @@ export default function UserPermissionsManager({ supabase, triggerToast, session
                                     type="button"
                                     onClick={() => handleSetAllPermissions(activeUser, true)}
                                     className="btn-add"
-                                    style={{ padding: '6px 12px', fontSize: '0.78rem', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.3)', color: '#10B981' }}
+                                    style={{ padding: '6px 12px', fontSize: '0.78rem', background: 'rgba(255, 255, 255, 0.06)', border: '1px solid rgba(255, 255, 255, 0.14)', color: '#d9468f' }}
                                 >
                                     ✅ Dar Todos
                                 </button>
@@ -395,7 +395,7 @@ export default function UserPermissionsManager({ supabase, triggerToast, session
                                     type="button"
                                     onClick={() => handleSetAllPermissions(activeUser, false)}
                                     className="btn-add"
-                                    style={{ padding: '6px 12px', fontSize: '0.78rem', background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#EF4444' }}
+                                    style={{ padding: '6px 12px', fontSize: '0.78rem', background: 'rgba(255, 255, 255, 0.06)', border: '1px solid rgba(255, 255, 255, 0.14)', color: '#9ca3af' }}
                                 >
                                     🔴 Revocar Todos
                                 </button>
@@ -403,7 +403,7 @@ export default function UserPermissionsManager({ supabase, triggerToast, session
                                     <button
                                         type="button"
                                         onClick={() => handleDeleteUser(activeUser)}
-                                        style={{ padding: '6px 10px', background: 'none', border: '1px solid rgba(239, 68, 68, 0.2)', color: '#EF4444', borderRadius: '6px', cursor: 'pointer' }}
+                                        style={{ padding: '6px 10px', background: 'none', border: '1px solid rgba(255, 255, 255, 0.06)', color: '#9ca3af', borderRadius: '6px', cursor: 'pointer' }}
                                         title="Eliminar usuario"
                                     >
                                         <Trash2 size={14} />
@@ -451,7 +451,7 @@ export default function UserPermissionsManager({ supabase, triggerToast, session
                                                 background: 'none',
                                                 border: 'none',
                                                 cursor: 'pointer',
-                                                color: isEnabled ? (col.color || '#10B981') : '#64748b',
+                                                color: isEnabled ? (col.color || '#d9468f') : '#64748b',
                                                 display: 'flex',
                                                 alignItems: 'center'
                                             }}
@@ -488,10 +488,10 @@ export default function UserPermissionsManager({ supabase, triggerToast, session
                     justifyContent: 'center',
                     padding: '20px'
                 }}>
-                    <div className="card animate-slide-down" style={{ width: '460px', padding: '24px', margin: 0, border: '1px solid rgba(245, 158, 11, 0.4)' }}>
+                    <div className="card animate-slide-down" style={{ width: '460px', padding: '24px', margin: 0, border: '1px solid rgba(217, 70, 143, 0.35)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
                             <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <Plus size={18} color="#F59E0B" /> Añadir Usuario a la Whitelist
+                                <Plus size={18} color="#d9468f" /> Añadir Usuario a la Whitelist
                             </h3>
                             <button
                                 type="button"
@@ -537,7 +537,7 @@ export default function UserPermissionsManager({ supabase, triggerToast, session
                                 <button
                                     type="submit"
                                     className="btn-submit"
-                                    style={{ width: 'auto', padding: '8px 20px', background: 'linear-gradient(135deg, #F59E0B, #D97706)', color: '#000', fontWeight: 800, borderRadius: '8px' }}
+                                    style={{ width: 'auto', padding: '8px 20px', background: '#d9468f', color: '#000', fontWeight: 800, borderRadius: '8px' }}
                                     disabled={isCreating}
                                 >
                                     {isCreating ? 'Guardando...' : 'Crear Usuario'}

@@ -655,8 +655,8 @@ export default function ChatCommandsManager({
             
             {/* 1. CABECERA PRINCIPAL */}
             <div style={{
-                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(15, 23, 42, 0.7) 100%)',
-                border: '1px solid rgba(16, 185, 129, 0.3)',
+                background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, var(--bg-input) 100%)',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
                 borderRadius: '16px',
                 padding: '1.5rem 1.8rem',
                 marginBottom: '2rem',
@@ -665,26 +665,26 @@ export default function ChatCommandsManager({
                 alignItems: 'center',
                 flexWrap: 'wrap',
                 gap: '1rem',
-                boxShadow: '0 10px 30px -8px rgba(16, 185, 129, 0.15)'
+                boxShadow: '0 10px 30px -8px rgba(255, 255, 255, 0.06)'
             }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                     <div style={{
                         width: '48px',
                         height: '48px',
                         borderRadius: '12px',
-                        background: 'rgba(16, 185, 129, 0.2)',
+                        background: 'rgba(255, 255, 255, 0.06)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: '#10B981',
-                        border: '1px solid rgba(16, 185, 129, 0.4)'
+                        color: '#d9468f',
+                        border: '1px solid rgba(255, 255, 255, 0.14)'
                     }}>
                         <Settings size={26} />
                     </div>
                     <div>
                         <h1 style={{ margin: 0, fontSize: '1.6rem', color: '#F8FAFC', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
                             Comandos del Chat
-                            <span style={{ fontSize: '0.8rem', padding: '2px 8px', background: 'rgba(16, 185, 129, 0.2)', color: '#10B981', borderRadius: '12px', fontWeight: 600 }}>
+                            <span style={{ fontSize: '0.8rem', padding: '2px 8px', background: 'rgba(255, 255, 255, 0.06)', color: '#d9468f', borderRadius: '12px', fontWeight: 600 }}>
                                 {chatCommands.length} {chatCommands.length === 1 ? 'comando' : 'comandos'}
                             </span>
                         </h1>
@@ -700,9 +700,9 @@ export default function ChatCommandsManager({
                         type="button"
                         onClick={() => setIsImportModalOpen(true)}
                         style={{
-                            background: 'rgba(56, 189, 248, 0.12)',
-                            color: '#38BDF8',
-                            border: '1px solid rgba(56, 189, 248, 0.3)',
+                            background: 'rgba(255, 255, 255, 0.06)',
+                            color: '#e879a8',
+                            border: '1px solid rgba(255, 255, 255, 0.14)',
                             padding: '10px 16px',
                             borderRadius: '10px',
                             fontWeight: 600,
@@ -723,9 +723,9 @@ export default function ChatCommandsManager({
                         type="button"
                         onClick={() => setIsPresetsModalOpen(true)}
                         style={{
-                            background: 'rgba(168, 85, 247, 0.12)',
-                            color: '#C084FC',
-                            border: '1px solid rgba(168, 85, 247, 0.3)',
+                            background: 'rgba(217, 70, 143, 0.12)',
+                            color: '#e879a8',
+                            border: '1px solid rgba(217, 70, 143, 0.3)',
                             padding: '10px 16px',
                             borderRadius: '10px',
                             fontWeight: 600,
@@ -746,7 +746,7 @@ export default function ChatCommandsManager({
                         type="button"
                         onClick={() => openCreateModal()}
                         style={{
-                            background: '#10B981',
+                            background: '#d9468f',
                             color: '#FFFFFF',
                             border: 'none',
                             padding: '10px 18px',
@@ -757,7 +757,7 @@ export default function ChatCommandsManager({
                             alignItems: 'center',
                             gap: '7px',
                             cursor: 'pointer',
-                            boxShadow: '0 4px 14px rgba(16, 185, 129, 0.4)',
+                            boxShadow: '0 4px 14px rgba(255, 255, 255, 0.14)',
                             transition: 'all 0.2s'
                         }}
                     >
@@ -790,7 +790,7 @@ export default function ChatCommandsManager({
                         onChange={(e) => setSearchQuery(e.target.value)}
                         style={{
                             width: '100%',
-                            background: 'rgba(15, 23, 42, 0.6)',
+                            background: 'var(--bg-input)',
                             border: '1px solid rgba(255, 255, 255, 0.1)',
                             borderRadius: '8px',
                             padding: '9px 12px 9px 36px',
@@ -821,9 +821,9 @@ export default function ChatCommandsManager({
                                 borderRadius: '8px',
                                 fontSize: '0.8rem',
                                 fontWeight: 600,
-                                border: categoryFilter === f.id ? '1px solid #10B981' : '1px solid rgba(255, 255, 255, 0.08)',
-                                background: categoryFilter === f.id ? 'rgba(16, 185, 129, 0.15)' : 'rgba(15, 23, 42, 0.5)',
-                                color: categoryFilter === f.id ? '#10B981' : '#94A3B8',
+                                border: categoryFilter === f.id ? '1px solid #d9468f' : '1px solid rgba(255, 255, 255, 0.08)',
+                                background: categoryFilter === f.id ? 'rgba(255, 255, 255, 0.06)' : 'var(--bg-input)',
+                                color: categoryFilter === f.id ? '#d9468f' : '#94A3B8',
                                 cursor: 'pointer',
                                 transition: 'all 0.15s'
                             }}
@@ -855,9 +855,9 @@ export default function ChatCommandsManager({
                             type="button"
                             onClick={() => setIsPresetsModalOpen(true)}
                             style={{
-                                background: 'rgba(168, 85, 247, 0.15)',
-                                color: '#C084FC',
-                                border: '1px solid rgba(168, 85, 247, 0.4)',
+                                background: 'rgba(217, 70, 143, 0.15)',
+                                color: '#e879a8',
+                                border: '1px solid rgba(217, 70, 143, 0.35)',
                                 padding: '10px 18px',
                                 borderRadius: '8px',
                                 fontWeight: 600,
@@ -871,7 +871,7 @@ export default function ChatCommandsManager({
                             type="button"
                             onClick={() => openCreateModal()}
                             style={{
-                                background: '#10B981',
+                                background: '#d9468f',
                                 color: '#FFFFFF',
                                 border: 'none',
                                 padding: '10px 18px',
@@ -904,8 +904,8 @@ export default function ChatCommandsManager({
                             <div
                                 key={cmd.id || cmd.command_name}
                                 style={{
-                                    background: isCmdActive ? 'var(--bg-card)' : 'rgba(15, 23, 42, 0.4)',
-                                    border: isCmdActive ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(255, 255, 255, 0.08)',
+                                    background: isCmdActive ? 'var(--bg-card)' : 'var(--bg-input)',
+                                    border: isCmdActive ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(255, 255, 255, 0.08)',
                                     borderRadius: '14px',
                                     padding: '1.2rem 1.4rem',
                                     display: 'flex',
@@ -923,7 +923,7 @@ export default function ChatCommandsManager({
                                             <span style={{
                                                 fontSize: '1.15rem',
                                                 fontWeight: 800,
-                                                color: isCmdActive ? '#10B981' : '#94A3B8',
+                                                color: isCmdActive ? '#d9468f' : '#94A3B8',
                                                 fontFamily: 'monospace'
                                             }}>
                                                 {cmd.command_name}
@@ -955,7 +955,7 @@ export default function ChatCommandsManager({
                                             }}
                                         >
                                             {isCmdActive ? (
-                                                <ToggleRight size={28} color="#10B981" />
+                                                <ToggleRight size={28} color="#d9468f" />
                                             ) : (
                                                 <ToggleLeft size={28} color="#64748B" />
                                             )}
@@ -971,7 +971,7 @@ export default function ChatCommandsManager({
 
                                     {/* Response Preview Box */}
                                     <div style={{
-                                        background: 'rgba(15, 23, 42, 0.6)',
+                                        background: 'var(--bg-input)',
                                         border: '1px solid rgba(255, 255, 255, 0.06)',
                                         borderRadius: '8px',
                                         padding: '9px 12px',
@@ -984,7 +984,7 @@ export default function ChatCommandsManager({
                                     }}>
                                         {cmd.responses && cmd.responses.length > 1 ? (
                                             <div>
-                                                <span style={{ color: '#38BDF8', fontWeight: 600, display: 'block', marginBottom: '3px', fontSize: '0.75rem' }}>
+                                                <span style={{ color: '#e879a8', fontWeight: 600, display: 'block', marginBottom: '3px', fontSize: '0.75rem' }}>
                                                     {cmd.responses.length} respuestas aleatorias (Ejemplo):
                                                 </span>
                                                 "{cmd.responses[0]}"
@@ -1002,9 +1002,9 @@ export default function ChatCommandsManager({
                                         type="button"
                                         onClick={() => handleSimulateCommand(cmd)}
                                         style={{
-                                            background: 'rgba(16, 185, 129, 0.1)',
-                                            color: '#10B981',
-                                            border: '1px solid rgba(16, 185, 129, 0.25)',
+                                            background: 'rgba(255, 255, 255, 0.06)',
+                                            color: '#d9468f',
+                                            border: '1px solid rgba(255, 255, 255, 0.06)',
                                             padding: '5px 10px',
                                             borderRadius: '6px',
                                             fontSize: '0.78rem',
@@ -1043,9 +1043,9 @@ export default function ChatCommandsManager({
                                             type="button"
                                             onClick={() => setDeleteConfirmItem(cmd)}
                                             style={{
-                                                background: 'rgba(239, 68, 68, 0.1)',
-                                                color: '#EF4444',
-                                                border: '1px solid rgba(239, 68, 68, 0.2)',
+                                                background: 'rgba(255, 255, 255, 0.06)',
+                                                color: '#9ca3af',
+                                                border: '1px solid rgba(255, 255, 255, 0.06)',
                                                 padding: '5px 9px',
                                                 borderRadius: '6px',
                                                 cursor: 'pointer'
@@ -1076,8 +1076,8 @@ export default function ChatCommandsManager({
                     padding: '20px'
                 }}>
                     <div style={{
-                        background: '#0F172A',
-                        border: '1px solid rgba(16, 185, 129, 0.4)',
+                        background: '#0e1117',
+                        border: '1px solid rgba(255, 255, 255, 0.14)',
                         borderRadius: '16px',
                         width: '100%',
                         maxWidth: '560px',
@@ -1088,7 +1088,7 @@ export default function ChatCommandsManager({
                     }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.2rem' }}>
                             <h2 style={{ margin: 0, fontSize: '1.35rem', color: '#F8FAFC', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <Settings size={22} color="#10B981" />
+                                <Settings size={22} color="#d9468f" />
                                 {editingId ? 'Editar Comando' : 'Crear Nuevo Comando'}
                             </h2>
                             <button
@@ -1114,7 +1114,7 @@ export default function ChatCommandsManager({
                                     required
                                     style={{
                                         width: '100%',
-                                        background: 'rgba(15, 23, 42, 0.8)',
+                                        background: 'var(--bg-input)',
                                         border: '1px solid rgba(255, 255, 255, 0.15)',
                                         borderRadius: '8px',
                                         padding: '10px 12px',
@@ -1136,7 +1136,7 @@ export default function ChatCommandsManager({
                                     onChange={(e) => setFormDesc(e.target.value)}
                                     style={{
                                         width: '100%',
-                                        background: 'rgba(15, 23, 42, 0.8)',
+                                        background: 'var(--bg-input)',
                                         border: '1px solid rgba(255, 255, 255, 0.15)',
                                         borderRadius: '8px',
                                         padding: '10px 12px',
@@ -1167,7 +1167,7 @@ export default function ChatCommandsManager({
                                     }}
                                     style={{
                                         width: '100%',
-                                        background: 'rgba(15, 23, 42, 0.8)',
+                                        background: 'var(--bg-input)',
                                         border: '1px solid rgba(255, 255, 255, 0.15)',
                                         borderRadius: '8px',
                                         padding: '10px 12px',
@@ -1186,15 +1186,15 @@ export default function ChatCommandsManager({
 
                             {/* Caja de Ayuda de Variables */}
                             <div style={{
-                                background: 'rgba(16, 185, 129, 0.08)',
-                                border: '1px dashed rgba(16, 185, 129, 0.3)',
+                                background: 'rgba(255, 255, 255, 0.06)',
+                                border: '1px dashed rgba(255, 255, 255, 0.14)',
                                 borderRadius: '8px',
                                 padding: '10px 14px',
                                 marginBottom: '1.2rem',
                                 fontSize: '0.8rem',
                                 color: '#94A3B8'
                             }}>
-                                <strong style={{ color: '#10B981', display: 'block', marginBottom: '3px' }}>Variables disponibles:</strong>
+                                <strong style={{ color: '#d9468f', display: 'block', marginBottom: '3px' }}>Variables disponibles:</strong>
                                 • <code style={{ color: '#A7F3D0' }}>{"{user}"}</code>: Viewer que envía el comando.<br />
                                 • <code style={{ color: '#A7F3D0' }}>{"{target}"}</code>: Usuario etiquetado tras el comando (ej: !abrazo @amigo).<br />
                                 {formType === 'versus' && (
@@ -1215,9 +1215,9 @@ export default function ChatCommandsManager({
                                         type="button"
                                         onClick={() => setFormResponses([...formResponses, ''])}
                                         style={{
-                                            background: 'rgba(16, 185, 129, 0.15)',
-                                            color: '#10B981',
-                                            border: '1px solid rgba(16, 185, 129, 0.3)',
+                                            background: 'rgba(255, 255, 255, 0.06)',
+                                            color: '#d9468f',
+                                            border: '1px solid rgba(255, 255, 255, 0.14)',
                                             padding: '2px 8px',
                                             borderRadius: '5px',
                                             fontSize: '0.75rem',
@@ -1243,7 +1243,7 @@ export default function ChatCommandsManager({
                                                 }}
                                                 style={{
                                                     flex: 1,
-                                                    background: 'rgba(15, 23, 42, 0.8)',
+                                                    background: 'var(--bg-input)',
                                                     border: '1px solid rgba(255, 255, 255, 0.15)',
                                                     borderRadius: '8px',
                                                     padding: '8px 10px',
@@ -1257,9 +1257,9 @@ export default function ChatCommandsManager({
                                                     type="button"
                                                     onClick={() => setFormResponses(formResponses.filter((_, idx) => idx !== i))}
                                                     style={{
-                                                        background: 'rgba(239, 68, 68, 0.1)',
-                                                        color: '#EF4444',
-                                                        border: '1px solid rgba(239, 68, 68, 0.2)',
+                                                        background: 'rgba(255, 255, 255, 0.06)',
+                                                        color: '#9ca3af',
+                                                        border: '1px solid rgba(255, 255, 255, 0.06)',
                                                         borderRadius: '6px',
                                                         padding: '0 10px',
                                                         cursor: 'pointer'
@@ -1295,14 +1295,14 @@ export default function ChatCommandsManager({
                                     type="submit"
                                     style={{
                                         flex: 1,
-                                        background: '#10B981',
+                                        background: '#d9468f',
                                         border: 'none',
                                         color: '#FFFFFF',
                                         padding: '10px',
                                         borderRadius: '8px',
                                         fontWeight: 600,
                                         cursor: 'pointer',
-                                        boxShadow: '0 4px 14px rgba(16, 185, 129, 0.4)'
+                                        boxShadow: '0 4px 14px rgba(255, 255, 255, 0.14)'
                                     }}
                                 >
                                     Guardar Comando
@@ -1327,8 +1327,8 @@ export default function ChatCommandsManager({
                     padding: '20px'
                 }}>
                     <div style={{
-                        background: '#0F172A',
-                        border: '1px solid rgba(168, 85, 247, 0.4)',
+                        background: '#0e1117',
+                        border: '1px solid rgba(217, 70, 143, 0.35)',
                         borderRadius: '16px',
                         width: '100%',
                         maxWidth: '750px',
@@ -1341,7 +1341,7 @@ export default function ChatCommandsManager({
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                             <div>
                                 <h2 style={{ margin: 0, fontSize: '1.35rem', color: '#F8FAFC', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <Sparkles size={22} color="#C084FC" />
+                                    <Sparkles size={22} color="#e879a8" />
                                     Biblioteca de Comandos Oficiales Tokkii
                                 </h2>
                                 <p style={{ margin: '4px 0 0', color: '#94A3B8', fontSize: '0.85rem' }}>
@@ -1359,8 +1359,8 @@ export default function ChatCommandsManager({
 
                         {/* Top action: Añadir Todos */}
                         <div style={{
-                            background: 'rgba(168, 85, 247, 0.1)',
-                            border: '1px solid rgba(168, 85, 247, 0.25)',
+                            background: 'rgba(217, 70, 143, 0.1)',
+                            border: '1px solid rgba(217, 70, 143, 0.25)',
                             borderRadius: '10px',
                             padding: '10px 14px',
                             marginBottom: '1rem',
@@ -1375,7 +1375,7 @@ export default function ChatCommandsManager({
                                 type="button"
                                 onClick={handleAddAllPresets}
                                 style={{
-                                    background: '#A855F7',
+                                    background: '#d9468f',
                                     color: '#FFFFFF',
                                     border: 'none',
                                     padding: '7px 14px',
@@ -1383,7 +1383,7 @@ export default function ChatCommandsManager({
                                     fontWeight: 600,
                                     fontSize: '0.82rem',
                                     cursor: 'pointer',
-                                    boxShadow: '0 3px 10px rgba(168, 85, 247, 0.4)'
+                                    boxShadow: '0 3px 10px rgba(217, 70, 143, 0.35)'
                                 }}
                             >
                                 ⚡ Instalar Todos los Presets
@@ -1398,8 +1398,8 @@ export default function ChatCommandsManager({
                                     <div
                                         key={idx}
                                         style={{
-                                            background: 'rgba(15, 23, 42, 0.6)',
-                                            border: alreadyInstalled ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(255, 255, 255, 0.08)',
+                                            background: 'var(--bg-input)',
+                                            border: alreadyInstalled ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(255, 255, 255, 0.08)',
                                             borderRadius: '10px',
                                             padding: '10px 14px',
                                             display: 'flex',
@@ -1410,14 +1410,14 @@ export default function ChatCommandsManager({
                                     >
                                         <div style={{ flex: 1 }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-                                                <strong style={{ color: '#38BDF8', fontFamily: 'monospace', fontSize: '0.95rem' }}>
+                                                <strong style={{ color: '#e879a8', fontFamily: 'monospace', fontSize: '0.95rem' }}>
                                                     {p.command_name}
                                                 </strong>
                                                 <span style={{ fontSize: '0.72rem', background: 'rgba(255, 255, 255, 0.06)', padding: '1px 6px', borderRadius: '4px', color: '#94A3B8' }}>
                                                     {p.category}
                                                 </span>
                                                 {alreadyInstalled && (
-                                                    <span style={{ fontSize: '0.72rem', color: '#10B981', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                                                    <span style={{ fontSize: '0.72rem', color: '#d9468f', display: 'flex', alignItems: 'center', gap: '3px' }}>
                                                         <CheckCircle2 size={12} /> Instalado
                                                     </span>
                                                 )}
@@ -1451,9 +1451,9 @@ export default function ChatCommandsManager({
                                                 type="button"
                                                 onClick={() => handleAddPreset(p)}
                                                 style={{
-                                                    background: alreadyInstalled ? 'rgba(16, 185, 129, 0.15)' : '#10B981',
-                                                    color: alreadyInstalled ? '#10B981' : '#FFFFFF',
-                                                    border: alreadyInstalled ? '1px solid rgba(16, 185, 129, 0.3)' : 'none',
+                                                    background: alreadyInstalled ? 'rgba(255, 255, 255, 0.06)' : '#d9468f',
+                                                    color: alreadyInstalled ? '#d9468f' : '#FFFFFF',
+                                                    border: alreadyInstalled ? '1px solid rgba(255, 255, 255, 0.14)' : 'none',
                                                     padding: '5px 12px',
                                                     borderRadius: '6px',
                                                     fontSize: '0.78rem',
@@ -1486,8 +1486,8 @@ export default function ChatCommandsManager({
                     padding: '20px'
                 }}>
                     <div style={{
-                        background: '#0F172A',
-                        border: '1px solid rgba(56, 189, 248, 0.4)',
+                        background: '#0e1117',
+                        border: '1px solid rgba(255, 255, 255, 0.14)',
                         borderRadius: '16px',
                         width: '100%',
                         maxWidth: '680px',
@@ -1500,7 +1500,7 @@ export default function ChatCommandsManager({
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.2rem' }}>
                             <div>
                                 <h2 style={{ margin: 0, fontSize: '1.35rem', color: '#F8FAFC', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <Download size={22} color="#38BDF8" />
+                                    <Download size={22} color="#e879a8" />
                                     Importador Automático de Comandos
                                 </h2>
                                 <p style={{ margin: '4px 0 0', color: '#94A3B8', fontSize: '0.85rem' }}>
@@ -1527,9 +1527,9 @@ export default function ChatCommandsManager({
                                     borderRadius: '8px',
                                     fontSize: '0.85rem',
                                     fontWeight: 600,
-                                    background: importTab === 'streamelements' ? 'rgba(56, 189, 248, 0.15)' : 'rgba(255, 255, 255, 0.04)',
-                                    border: importTab === 'streamelements' ? '1px solid #38BDF8' : '1px solid rgba(255, 255, 255, 0.08)',
-                                    color: importTab === 'streamelements' ? '#38BDF8' : '#94A3B8',
+                                    background: importTab === 'streamelements' ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.04)',
+                                    border: importTab === 'streamelements' ? '1px solid #e879a8' : '1px solid rgba(255, 255, 255, 0.08)',
+                                    color: importTab === 'streamelements' ? '#e879a8' : '#94A3B8',
                                     cursor: 'pointer'
                                 }}
                             >
@@ -1544,9 +1544,9 @@ export default function ChatCommandsManager({
                                     borderRadius: '8px',
                                     fontSize: '0.85rem',
                                     fontWeight: 600,
-                                    background: importTab === 'raw' ? 'rgba(56, 189, 248, 0.15)' : 'rgba(255, 255, 255, 0.04)',
-                                    border: importTab === 'raw' ? '1px solid #38BDF8' : '1px solid rgba(255, 255, 255, 0.08)',
-                                    color: importTab === 'raw' ? '#38BDF8' : '#94A3B8',
+                                    background: importTab === 'raw' ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.04)',
+                                    border: importTab === 'raw' ? '1px solid #e879a8' : '1px solid rgba(255, 255, 255, 0.08)',
+                                    color: importTab === 'raw' ? '#e879a8' : '#94A3B8',
                                     cursor: 'pointer'
                                 }}
                             >
@@ -1565,7 +1565,7 @@ export default function ChatCommandsManager({
                                         onChange={(e) => setSeChannel(e.target.value)}
                                         style={{
                                             flex: 1,
-                                            background: 'rgba(15, 23, 42, 0.8)',
+                                            background: 'var(--bg-input)',
                                             border: '1px solid rgba(255, 255, 255, 0.15)',
                                             borderRadius: '8px',
                                             padding: '9px 12px',
@@ -1578,7 +1578,7 @@ export default function ChatCommandsManager({
                                         onClick={fetchStreamElementsCommands}
                                         disabled={isFetchingSe}
                                         style={{
-                                            background: '#38BDF8',
+                                            background: '#e879a8',
                                             color: '#000000',
                                             border: 'none',
                                             padding: '9px 16px',
@@ -1607,7 +1607,7 @@ export default function ChatCommandsManager({
                                                         setSelectedSeCommands(new Set(fetchedSeCommands.map(c => c.command_name)));
                                                     }
                                                 }}
-                                                style={{ background: 'transparent', border: 'none', color: '#38BDF8', fontSize: '0.78rem', cursor: 'pointer' }}
+                                                style={{ background: 'transparent', border: 'none', color: '#e879a8', fontSize: '0.78rem', cursor: 'pointer' }}
                                             >
                                                 {selectedSeCommands.size === fetchedSeCommands.length ? 'Deseleccionar todos' : 'Seleccionar todos'}
                                             </button>
@@ -1626,8 +1626,8 @@ export default function ChatCommandsManager({
                                                             setSelectedSeCommands(copy);
                                                         }}
                                                         style={{
-                                                            background: isChecked ? 'rgba(56, 189, 248, 0.1)' : 'rgba(15, 23, 42, 0.5)',
-                                                            border: isChecked ? '1px solid rgba(56, 189, 248, 0.3)' : '1px solid rgba(255, 255, 255, 0.06)',
+                                                            background: isChecked ? 'rgba(255, 255, 255, 0.06)' : 'var(--bg-input)',
+                                                            border: isChecked ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(255, 255, 255, 0.06)',
                                                             borderRadius: '8px',
                                                             padding: '8px 12px',
                                                             display: 'flex',
@@ -1640,9 +1640,9 @@ export default function ChatCommandsManager({
                                                             type="checkbox"
                                                             checked={isChecked}
                                                             onChange={() => {}}
-                                                            style={{ accentColor: '#38BDF8', width: '16px', height: '16px' }}
+                                                            style={{ accentColor: '#e879a8', width: '16px', height: '16px' }}
                                                         />
-                                                        <strong style={{ color: '#38BDF8', fontFamily: 'monospace' }}>{c.command_name}</strong>
+                                                        <strong style={{ color: '#e879a8', fontFamily: 'monospace' }}>{c.command_name}</strong>
                                                         <span style={{ color: '#94A3B8', fontSize: '0.82rem', flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                                             {c.responses[0]}
                                                         </span>
@@ -1655,7 +1655,7 @@ export default function ChatCommandsManager({
                                             type="button"
                                             onClick={handleImportSelectedSe}
                                             style={{
-                                                background: '#38BDF8',
+                                                background: '#e879a8',
                                                 color: '#000',
                                                 border: 'none',
                                                 padding: '10px',
@@ -1684,7 +1684,7 @@ export default function ChatCommandsManager({
                                     onChange={(e) => setRawTextImport(e.target.value)}
                                     style={{
                                         width: '100%',
-                                        background: 'rgba(15, 23, 42, 0.8)',
+                                        background: 'var(--bg-input)',
                                         border: '1px solid rgba(255, 255, 255, 0.15)',
                                         borderRadius: '8px',
                                         padding: '10px 12px',
@@ -1699,7 +1699,7 @@ export default function ChatCommandsManager({
                                     type="button"
                                     onClick={handleParseRawText}
                                     style={{
-                                        background: '#38BDF8',
+                                        background: '#e879a8',
                                         color: '#000',
                                         border: 'none',
                                         padding: '10px',
@@ -1730,8 +1730,8 @@ export default function ChatCommandsManager({
                     padding: '20px'
                 }}>
                     <div style={{
-                        background: '#0F172A',
-                        border: '1px solid rgba(239, 68, 68, 0.4)',
+                        background: '#0e1117',
+                        border: '1px solid rgba(255, 255, 255, 0.14)',
                         borderRadius: '16px',
                         width: '100%',
                         maxWidth: '400px',
@@ -1743,11 +1743,11 @@ export default function ChatCommandsManager({
                             width: '52px',
                             height: '52px',
                             borderRadius: '50%',
-                            background: 'rgba(239, 68, 68, 0.15)',
+                            background: 'rgba(255, 255, 255, 0.06)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            color: '#EF4444',
+                            color: '#9ca3af',
                             margin: '0 auto 1rem'
                         }}>
                             <Trash2 size={26} />
@@ -1756,7 +1756,7 @@ export default function ChatCommandsManager({
                             ¿Eliminar Comando?
                         </h3>
                         <p style={{ color: '#94A3B8', fontSize: '0.88rem', margin: '0 0 1.5rem', lineHeight: '1.4' }}>
-                            ¿Estás seguro de que deseas eliminar el comando <strong style={{ color: '#EF4444' }}>{deleteConfirmItem.command_name}</strong>?
+                            ¿Estás seguro de que deseas eliminar el comando <strong style={{ color: '#9ca3af' }}>{deleteConfirmItem.command_name}</strong>?
                         </p>
                         <div style={{ display: 'flex', gap: '10px' }}>
                             <button
@@ -1785,7 +1785,7 @@ export default function ChatCommandsManager({
                                 }}
                                 style={{
                                     flex: 1,
-                                    background: '#EF4444',
+                                    background: '#9ca3af',
                                     border: 'none',
                                     color: '#FFFFFF',
                                     padding: '9px',

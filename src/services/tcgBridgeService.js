@@ -12,6 +12,7 @@ export const tcgSupabase = createClient(TCG_SUPABASE_URL, TCG_SUPABASE_ANON_KEY,
 });
 
 const STATUS_MAP_STORAGE_KEY = 'tokkii_redemptions_status_map';
+const META_MAP_STORAGE_KEY = 'tokkii_redemptions_meta_map';
 
 /**
  * Obtener el mapa de estados local (fallback seguro por si la columna status no existe en DB)
@@ -37,6 +38,50 @@ export const setLocalClaimStatus = (claimId, status) => {
   } catch (e) {
     console.warn('Error guardando status local de canje:', e);
   }
+};
+
+/**
+ * Obtener metadatos locales de multiplicador (ej: { packCount, totalSubs })
+ */
+export const getLocalClaimMetaMap = () => {
+  try {
+    const raw = localStorage.getItem(META_MAP_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+};
+
+/**
+ * Guardar metadatos locales de multiplicador para entregas pendientes
+ */
+export const setLocalClaimMeta = (claimId, meta) => {
+  if (!claimId || !meta) return;
+  try {
+    const current = getLocalClaimMetaMap();
+    current[claimId] = meta;
+    localStorage.setItem(META_MAP_STORAGE_KEY, JSON.stringify(current));
+  } catch (e) {
+    console.warn('Error guardando meta local de canje:', e);
+  }
+};
+
+/**
+ * Extraer cantidad de sobres y subs regaladas desde twitch_event_id o mapa local
+ */
+export const getClaimMultiplierMeta = (claim) => {
+  if (!claim) return null;
+  if (typeof claim.twitch_event_id === 'string') {
+    const match = claim.twitch_event_id.match(/::qty=(\d+)(?:::subs=(\d+))?/);
+    if (match) {
+      return {
+        packCount: Number(match[1]) || 1,
+        totalSubs: match[2] ? Number(match[2]) : null,
+      };
+    }
+  }
+  const local = getLocalClaimMetaMap();
+  return local[claim.id] || null;
 };
 
 /**

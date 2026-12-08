@@ -287,7 +287,7 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
             {/* Header Card */}
             <div className="card animate-slide-down" style={{ padding: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                    <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: 'linear-gradient(135deg, #EC4899, #F43F5E)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', boxShadow: '0 8px 20px rgba(236, 72, 153, 0.35)' }}>
+                    <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: '#d9468f', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', boxShadow: '0 8px 20px rgba(217, 70, 143, 0.35)' }}>
                         <Cake size={28} />
                     </div>
                     <div>
@@ -308,9 +308,9 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                         gap: '8px',
                         padding: '8px 16px',
                         borderRadius: '30px',
-                        background: todaysBirthdays.length > 0 ? 'rgba(236, 72, 153, 0.15)' : 'rgba(255, 255, 255, 0.05)',
-                        border: todaysBirthdays.length > 0 ? '1px solid rgba(236, 72, 153, 0.4)' : '1px solid rgba(255, 255, 255, 0.1)',
-                        color: todaysBirthdays.length > 0 ? '#EC4899' : 'var(--text-muted)',
+                        background: todaysBirthdays.length > 0 ? 'rgba(217, 70, 143, 0.15)' : 'rgba(255, 255, 255, 0.05)',
+                        border: todaysBirthdays.length > 0 ? '1px solid rgba(217, 70, 143, 0.35)' : '1px solid rgba(255, 255, 255, 0.1)',
+                        color: todaysBirthdays.length > 0 ? '#d9468f' : 'var(--text-muted)',
                         fontWeight: 700,
                         fontSize: '0.85rem'
                     }}>
@@ -324,13 +324,13 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                         gap: '6px',
                         padding: '8px 14px',
                         borderRadius: '30px',
-                        background: isBotConnected ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
-                        border: isBotConnected ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(239, 68, 68, 0.3)',
-                        color: isBotConnected ? '#10B981' : '#EF4444',
+                        background: isBotConnected ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.06)',
+                        border: isBotConnected ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(255, 255, 255, 0.14)',
+                        color: isBotConnected ? '#d9468f' : '#9ca3af',
                         fontWeight: 600,
                         fontSize: '0.8rem'
                     }}>
-                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: isBotConnected ? '#10B981' : '#EF4444' }} />
+                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: isBotConnected ? '#d9468f' : '#9ca3af' }} />
                         {isBotConnected ? 'Bot de Twitch Activo' : 'Bot Desconectado'}
                     </div>
                 </div>
@@ -339,8 +339,8 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
             {/* Automation Settings Banner (100% Ajuste perfecto sin scrollbar) */}
             <div className="card animate-slide-down" style={{ 
                 padding: '12px 18px', 
-                background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.1) 0%, rgba(15, 23, 42, 0.8) 100%)', 
-                border: '1px solid rgba(236, 72, 153, 0.3)',
+                background: 'linear-gradient(135deg, rgba(217, 70, 143, 0.1) 0%, var(--bg-input) 100%)', 
+                border: '1px solid rgba(217, 70, 143, 0.3)',
                 borderRadius: '16px',
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -363,9 +363,9 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                                 gap: '5px',
                                 padding: '4px 10px',
                                 borderRadius: '20px',
-                                border: isAutoEnabled ? '1px solid rgba(34, 197, 94, 0.4)' : '1px solid rgba(239, 68, 68, 0.4)',
-                                background: isAutoEnabled ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                                color: isAutoEnabled ? '#22c55e' : '#ef4444',
+                                border: isAutoEnabled ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(255, 255, 255, 0.14)',
+                                background: isAutoEnabled ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.06)',
+                                color: isAutoEnabled ? '#d9468f' : '#9ca3af',
                                 fontWeight: 800,
                                 fontSize: '0.74rem',
                                 cursor: 'pointer',
@@ -418,7 +418,7 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                     style={{
                         padding: '7px 15px',
                         borderRadius: '10px',
-                        background: todaysBirthdays.length > 0 ? 'linear-gradient(135deg, #EC4899, #F43F5E)' : 'rgba(255,255,255,0.05)',
+                        background: todaysBirthdays.length > 0 ? '#d9468f' : 'rgba(255,255,255,0.05)',
                         color: todaysBirthdays.length > 0 ? '#fff' : 'var(--text-muted)',
                         border: 'none',
                         fontWeight: 800,
@@ -427,7 +427,7 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                         display: 'flex',
                         alignItems: 'center',
                         gap: '6px',
-                        boxShadow: todaysBirthdays.length > 0 ? '0 4px 15px rgba(236, 72, 153, 0.35)' : 'none',
+                        boxShadow: todaysBirthdays.length > 0 ? '0 4px 15px rgba(217, 70, 143, 0.35)' : 'none',
                         whiteSpace: 'nowrap',
                         flexShrink: 0
                     }}
@@ -467,9 +467,9 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                             fontSize: '0.82rem',
                             fontWeight: 700,
                             cursor: 'pointer',
-                            background: filterTab === 'today' ? '#EC4899' : 'rgba(236, 72, 153, 0.1)',
-                            color: filterTab === 'today' ? '#fff' : '#EC4899',
-                            border: filterTab === 'today' ? '1px solid #EC4899' : '1px solid rgba(236, 72, 153, 0.3)'
+                            background: filterTab === 'today' ? '#d9468f' : 'rgba(217, 70, 143, 0.1)',
+                            color: filterTab === 'today' ? '#fff' : '#d9468f',
+                            border: filterTab === 'today' ? '1px solid #d9468f' : '1px solid rgba(217, 70, 143, 0.3)'
                         }}
                     >
                         🎂 De Hoy ({todaysBirthdays.length})
@@ -484,9 +484,9 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                             fontSize: '0.82rem',
                             fontWeight: 700,
                             cursor: 'pointer',
-                            background: filterTab === 'month' ? 'rgba(168, 85, 247, 0.8)' : 'rgba(255,255,255,0.04)',
+                            background: filterTab === 'month' ? 'rgba(217, 70, 143, 0.35)' : 'rgba(255,255,255,0.04)',
                             color: filterTab === 'month' ? '#fff' : 'var(--text-muted)',
-                            border: filterTab === 'month' ? '1px solid #A855F7' : '1px solid rgba(255,255,255,0.08)'
+                            border: filterTab === 'month' ? '1px solid #d9468f' : '1px solid rgba(255,255,255,0.08)'
                         }}
                     >
                         Este Mes ({MONTHS.find(m => m.value === currentMonth)?.label})
@@ -513,7 +513,7 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                         style={{
                             padding: '8px 18px',
                             borderRadius: '10px',
-                            background: 'linear-gradient(135deg, #EC4899, #F43F5E)',
+                            background: '#d9468f',
                             color: '#fff',
                             border: 'none',
                             fontWeight: 800,
@@ -522,7 +522,7 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                             display: 'flex',
                             alignItems: 'center',
                             gap: '6px',
-                            boxShadow: '0 4px 14px rgba(236, 72, 153, 0.35)',
+                            boxShadow: '0 4px 14px rgba(217, 70, 143, 0.35)',
                             whiteSpace: 'nowrap'
                         }}
                     >
@@ -535,8 +535,8 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
             {todaysBirthdays.length > 0 && (
                 <div className="card animate-slide-down" style={{
                     padding: '16px 20px',
-                    background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(244, 63, 94, 0.1))',
-                    border: '1px solid rgba(236, 72, 153, 0.4)',
+                    background: 'linear-gradient(135deg, rgba(217, 70, 143, 0.2), rgba(244, 63, 94, 0.1))',
+                    border: '1px solid rgba(217, 70, 143, 0.35)',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
@@ -576,11 +576,11 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                                 key={item.id}
                                 style={{
                                     background: isToday 
-                                        ? 'linear-gradient(135deg, rgba(236, 72, 153, 0.12) 0%, rgba(15, 23, 42, 0.8) 100%)' 
-                                        : isCardActive ? 'var(--bg-card)' : 'rgba(15, 23, 42, 0.4)',
+                                        ? 'linear-gradient(135deg, rgba(217, 70, 143, 0.12) 0%, var(--bg-input) 100%)' 
+                                        : isCardActive ? 'var(--bg-card)' : 'var(--bg-input)',
                                     border: isToday 
-                                        ? '1px solid rgba(236, 72, 153, 0.45)' 
-                                        : isCardActive ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(255, 255, 255, 0.08)',
+                                        ? '1px solid rgba(217, 70, 143, 0.35)' 
+                                        : isCardActive ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(255, 255, 255, 0.08)',
                                     borderRadius: '14px',
                                     padding: '1.2rem 1.4rem',
                                     display: 'flex',
@@ -590,8 +590,8 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                                     transition: 'all 0.2s',
                                     opacity: isCardActive ? 1 : 0.65,
                                     boxShadow: isToday 
-                                        ? '0 10px 30px -8px rgba(236, 72, 153, 0.25)' 
-                                        : isCardActive ? '0 10px 30px -8px rgba(16, 185, 129, 0.15)' : 'none',
+                                        ? '0 10px 30px -8px rgba(217, 70, 143, 0.25)' 
+                                        : isCardActive ? '0 10px 30px -8px rgba(255, 255, 255, 0.06)' : 'none',
                                     position: 'relative',
                                     marginBottom: '10px'
                                 }}
@@ -605,7 +605,7 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                                                 width: '38px',
                                                 height: '38px',
                                                 borderRadius: '10px',
-                                                background: isToday ? 'linear-gradient(135deg, #EC4899, #F43F5E)' : 'rgba(255, 255, 255, 0.06)',
+                                                background: isToday ? '#d9468f' : 'rgba(255, 255, 255, 0.06)',
                                                 border: isToday ? 'none' : '1px solid rgba(255, 255, 255, 0.1)',
                                                 display: 'flex',
                                                 flexDirection: 'column',
@@ -613,7 +613,7 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                                                 justifyContent: 'center',
                                                 color: '#fff',
                                                 flexShrink: 0,
-                                                boxShadow: isToday ? '0 4px 12px rgba(236, 72, 153, 0.4)' : 'none'
+                                                boxShadow: isToday ? '0 4px 12px rgba(217, 70, 143, 0.35)' : 'none'
                                             }}>
                                                 <span style={{ fontSize: '1rem', fontWeight: 800, lineHeight: 1 }}>{item.day}</span>
                                                 <span style={{ fontSize: '0.55rem', textTransform: 'uppercase', opacity: 0.8, fontWeight: 700 }}>
@@ -626,7 +626,7 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                                                     <span style={{
                                                         fontSize: '1.05rem',
                                                         fontWeight: 800,
-                                                        color: isToday ? '#EC4899' : isCardActive ? '#10B981' : '#94A3B8'
+                                                        color: isToday ? '#d9468f' : isCardActive ? '#d9468f' : '#94A3B8'
                                                     }}>
                                                         @{item.username}
                                                     </span>
@@ -635,10 +635,10 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                                                             fontSize: '0.68rem',
                                                             padding: '2px 7px',
                                                             borderRadius: '6px',
-                                                            background: 'linear-gradient(135deg, #EC4899, #F43F5E)',
+                                                            background: '#d9468f',
                                                             color: '#fff',
                                                             fontWeight: 800,
-                                                            boxShadow: '0 2px 8px rgba(236, 72, 153, 0.4)'
+                                                            boxShadow: '0 2px 8px rgba(217, 70, 143, 0.35)'
                                                         }}>
                                                             ¡ES HOY! 🎂
                                                         </span>
@@ -665,7 +665,7 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                                             }}
                                         >
                                             {isCardActive ? (
-                                                <ToggleRight size={28} color={isToday ? '#EC4899' : '#10B981'} />
+                                                <ToggleRight size={28} color={isToday ? '#d9468f' : '#d9468f'} />
                                             ) : (
                                                 <ToggleLeft size={28} color="#64748B" />
                                             )}
@@ -674,7 +674,7 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
 
                                     {/* Preview Box estilo Comandos */}
                                     <div style={{
-                                        background: 'rgba(15, 23, 42, 0.6)',
+                                        background: 'var(--bg-input)',
                                         border: '1px solid rgba(255, 255, 255, 0.06)',
                                         borderRadius: '8px',
                                         padding: '9px 12px',
@@ -694,9 +694,9 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                                         type="button"
                                         onClick={() => handleTestSendMessage(item)}
                                         style={{
-                                            background: isToday ? 'rgba(236, 72, 153, 0.15)' : 'rgba(16, 185, 129, 0.1)',
-                                            color: isToday ? '#EC4899' : '#10B981',
-                                            border: isToday ? '1px solid rgba(236, 72, 153, 0.3)' : '1px solid rgba(16, 185, 129, 0.25)',
+                                            background: isToday ? 'rgba(217, 70, 143, 0.15)' : 'rgba(255, 255, 255, 0.06)',
+                                            color: isToday ? '#d9468f' : '#d9468f',
+                                            border: isToday ? '1px solid rgba(217, 70, 143, 0.3)' : '1px solid rgba(255, 255, 255, 0.06)',
                                             padding: '5px 12px',
                                             borderRadius: '6px',
                                             fontSize: '0.78rem',
@@ -739,9 +739,9 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                                             type="button"
                                             onClick={() => handleDelete(item.id, item.username)}
                                             style={{
-                                                background: 'rgba(239, 68, 68, 0.1)',
-                                                color: '#EF4444',
-                                                border: '1px solid rgba(239, 68, 68, 0.2)',
+                                                background: 'rgba(255, 255, 255, 0.06)',
+                                                color: '#9ca3af',
+                                                border: '1px solid rgba(255, 255, 255, 0.06)',
                                                 padding: '5px 10px',
                                                 borderRadius: '6px',
                                                 fontSize: '0.78rem',
@@ -780,10 +780,10 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                     zIndex: 9999,
                     padding: '20px'
                 }}>
-                    <div className="card animate-slide-down" onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '520px', padding: '24px', border: '1px solid rgba(236, 72, 153, 0.4)', boxShadow: '0 15px 50px rgba(0,0,0,0.85)' }}>
+                    <div className="card animate-slide-down" onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '520px', padding: '24px', border: '1px solid rgba(217, 70, 143, 0.35)', boxShadow: '0 15px 50px rgba(0,0,0,0.85)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid rgba(255,255,255,0.06)', paddingBottom: '12px' }}>
                             <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                {editingId ? <Edit2 size={20} color="#EC4899" /> : <Plus size={20} color="#EC4899" />}
+                                {editingId ? <Edit2 size={20} color="#d9468f" /> : <Plus size={20} color="#d9468f" />}
                                 {editingId ? 'Editar Cumpleaños' : 'Registrar Nuevo Cumpleaños'}
                             </h3>
                             <button
@@ -800,7 +800,7 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                             {/* Viewer Username */}
                             <div className="form-group" style={{ margin: 0 }}>
                                 <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', fontWeight: 700 }}>
-                                    <User size={14} color="#EC4899" /> Nombre / Usuario de Twitch:
+                                    <User size={14} color="#d9468f" /> Nombre / Usuario de Twitch:
                                 </label>
                                 <div style={{ position: 'relative' }}>
                                     <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', fontWeight: 700 }}>
@@ -851,17 +851,17 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                             <div className="form-group" style={{ margin: 0 }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                                     <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', margin: 0, fontWeight: 700 }}>
-                                        <MessageSquare size={14} color="#EC4899" /> Mensaje de Felicitaciones:
+                                        <MessageSquare size={14} color="#d9468f" /> Mensaje de Felicitaciones:
                                     </label>
                                     <button
                                         type="button"
                                         onClick={() => setCustomMessage(DEFAULT_MESSAGE_TEMPLATE)}
-                                        style={{ background: 'none', border: 'none', color: '#EC4899', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}
+                                        style={{ background: 'none', border: 'none', color: '#d9468f', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}
                                     >
                                         Restablecer
                                     </button>
                                 </div>
-                                <span style={{ fontSize: '0.82rem', color: '#EC4899', fontWeight: 700, display: 'block', marginBottom: '6px' }}>
+                                <span style={{ fontSize: '0.82rem', color: '#d9468f', fontWeight: 700, display: 'block', marginBottom: '6px' }}>
                                     💡 Tip: Usa /announce al inicio para enviar como anuncio oficial
                                 </span>
                                 <textarea
@@ -885,7 +885,7 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                                 <button
                                     type="button"
                                     onClick={() => setIsActive(!isActive)}
-                                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: isActive ? '#10B981' : 'var(--text-muted)' }}
+                                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: isActive ? '#d9468f' : 'var(--text-muted)' }}
                                 >
                                     {isActive ? <ToggleRight size={28} /> : <ToggleLeft size={28} />}
                                 </button>
@@ -912,7 +912,7 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                                     className="btn-submit"
                                     style={{
                                         width: 'auto',
-                                        background: 'linear-gradient(135deg, #EC4899, #F43F5E)',
+                                        background: '#d9468f',
                                         color: '#fff',
                                         fontWeight: 800,
                                         borderRadius: '8px',
@@ -920,7 +920,7 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                                         display: 'flex',
                                         alignItems: 'center',
                                         gap: '8px',
-                                        boxShadow: '0 4px 15px rgba(236, 72, 153, 0.3)'
+                                        boxShadow: '0 4px 15px rgba(217, 70, 143, 0.3)'
                                     }}
                                 >
                                     <Sparkles size={16} />
@@ -953,22 +953,22 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                         width: '100%',
                         padding: '28px',
                         borderRadius: '16px',
-                        border: '1px solid rgba(239, 68, 68, 0.35)',
+                        border: '1px solid rgba(255, 255, 255, 0.14)',
                         background: 'linear-gradient(145deg, #111827 0%, #0b0f19 100%)',
-                        boxShadow: '0 20px 50px rgba(0,0,0,0.8), 0 0 30px rgba(239, 68, 68, 0.15)',
+                        boxShadow: '0 20px 50px rgba(0,0,0,0.8), 0 0 30px rgba(255, 255, 255, 0.06)',
                         textAlign: 'center'
                     }}>
                         <div style={{
                             width: '54px',
                             height: '54px',
                             borderRadius: '50%',
-                            background: 'rgba(239, 68, 68, 0.15)',
-                            border: '1px solid rgba(239, 68, 68, 0.3)',
+                            background: 'rgba(255, 255, 255, 0.06)',
+                            border: '1px solid rgba(255, 255, 255, 0.14)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             margin: '0 auto 16px auto',
-                            color: '#EF4444'
+                            color: '#9ca3af'
                         }}>
                             <Trash2 size={26} />
                         </div>
@@ -1006,13 +1006,13 @@ export default function BirthdaysManager({ supabase, triggerToast, enviarMensaje
                                     flex: 1,
                                     padding: '10px 18px',
                                     borderRadius: '10px',
-                                    background: 'linear-gradient(135deg, #EF4444, #DC2626)',
+                                    background: '#d9468f',
                                     border: 'none',
                                     color: '#fff',
                                     fontSize: '0.9rem',
                                     fontWeight: 700,
                                     cursor: 'pointer',
-                                    boxShadow: '0 4px 14px rgba(239, 68, 68, 0.35)'
+                                    boxShadow: '0 4px 14px rgba(255, 255, 255, 0.14)'
                                 }}
                             >
                                 Sí, Eliminar

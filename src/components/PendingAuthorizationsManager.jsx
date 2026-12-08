@@ -127,8 +127,8 @@ export default function PendingAuthorizationsManager({ supabase, triggerToast, s
             
             {/* Header del Panel */}
             <div style={{
-                background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(15, 23, 42, 0.8))',
-                border: '1px solid rgba(245, 158, 11, 0.3)',
+                background: 'linear-gradient(135deg, rgba(217, 70, 143, 0.12), var(--bg-input))',
+                border: '1px solid rgba(217, 70, 143, 0.3)',
                 borderRadius: '20px',
                 padding: '1.8rem',
                 marginBottom: '2rem',
@@ -143,12 +143,12 @@ export default function PendingAuthorizationsManager({ supabase, triggerToast, s
                         width: '54px',
                         height: '54px',
                         borderRadius: '16px',
-                        background: 'rgba(245, 158, 11, 0.2)',
-                        color: '#F59E0B',
+                        background: 'rgba(217, 70, 143, 0.2)',
+                        color: '#d9468f',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        boxShadow: '0 0 20px rgba(245, 158, 11, 0.25)'
+                        boxShadow: 'none'
                     }}>
                         <UserCheck size={28} />
                     </div>
@@ -158,7 +158,7 @@ export default function PendingAuthorizationsManager({ supabase, triggerToast, s
                                 Solicitudes Pendientes de Autorización
                             </h2>
                             <span style={{
-                                background: pendingUsers.length > 0 ? '#EF4444' : '#10B981',
+                                background: pendingUsers.length > 0 ? '#9ca3af' : '#d9468f',
                                 color: '#FFF',
                                 fontSize: '0.78rem',
                                 fontWeight: 800,
@@ -201,7 +201,7 @@ export default function PendingAuthorizationsManager({ supabase, triggerToast, s
                             type="button"
                             onClick={onGoToPermissions}
                             style={{
-                                background: 'linear-gradient(135deg, #F59E0B, #D97706)',
+                                background: '#d9468f',
                                 color: '#000',
                                 border: 'none',
                                 borderRadius: '10px',
@@ -230,7 +230,7 @@ export default function PendingAuthorizationsManager({ supabase, triggerToast, s
                     placeholder="Buscar por correo electrónico o apodo..."
                     style={{
                         width: '100%',
-                        background: 'rgba(15, 23, 42, 0.8)',
+                        background: 'var(--bg-input)',
                         border: '1px solid rgba(255, 255, 255, 0.12)',
                         borderRadius: '12px',
                         padding: '12px 14px 12px 42px',
@@ -247,8 +247,8 @@ export default function PendingAuthorizationsManager({ supabase, triggerToast, s
                         width: '64px',
                         height: '64px',
                         borderRadius: '50%',
-                        background: 'rgba(16, 185, 129, 0.1)',
-                        color: '#10B981',
+                        background: 'rgba(255, 255, 255, 0.06)',
+                        color: '#d9468f',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -287,8 +287,8 @@ export default function PendingAuthorizationsManager({ supabase, triggerToast, s
                                         justifyContent: 'space-between',
                                         gap: '1.5rem',
                                         flexWrap: 'wrap',
-                                        borderLeft: '5px solid #F59E0B',
-                                        background: 'rgba(15, 23, 42, 0.75)'
+                                        borderLeft: '5px solid #d9468f',
+                                        background: 'var(--bg-input)'
                                     }}
                                 >
                                     {/* Info Usuario */}
@@ -297,8 +297,8 @@ export default function PendingAuthorizationsManager({ supabase, triggerToast, s
                                             width: '46px',
                                             height: '46px',
                                             borderRadius: '12px',
-                                            background: 'rgba(245, 158, 11, 0.15)',
-                                            color: '#F59E0B',
+                                            background: 'rgba(217, 70, 143, 0.15)',
+                                            color: '#d9468f',
                                             display: 'flex',
                                             alignItems: 'center',
                                             justifyContent: 'center',
@@ -317,8 +317,8 @@ export default function PendingAuthorizationsManager({ supabase, triggerToast, s
                                                     fontSize: '0.72rem',
                                                     padding: '2px 8px',
                                                     borderRadius: '6px',
-                                                    background: 'rgba(239, 68, 68, 0.2)',
-                                                    color: '#EF4444',
+                                                    background: 'rgba(255, 255, 255, 0.06)',
+                                                    color: '#9ca3af',
                                                     fontWeight: 700
                                                 }}>
                                                     Pendiente
@@ -344,9 +344,9 @@ export default function PendingAuthorizationsManager({ supabase, triggerToast, s
                                             onClick={() => handleRejectUser(user)}
                                             disabled={isBusy}
                                             style={{
-                                                background: 'rgba(239, 68, 68, 0.15)',
-                                                color: '#EF4444',
-                                                border: '1px solid rgba(239, 68, 68, 0.3)',
+                                                background: 'rgba(255, 255, 255, 0.06)',
+                                                color: '#9ca3af',
+                                                border: '1px solid rgba(255, 255, 255, 0.14)',
                                                 borderRadius: '10px',
                                                 padding: '9px 16px',
                                                 fontSize: '0.84rem',
@@ -367,7 +367,7 @@ export default function PendingAuthorizationsManager({ supabase, triggerToast, s
                                             onClick={() => handleApproveStandard(user)}
                                             disabled={isBusy}
                                             style={{
-                                                background: 'linear-gradient(135deg, #10B981, #059669)',
+                                                background: '#d9468f',
                                                 color: '#FFF',
                                                 border: 'none',
                                                 borderRadius: '10px',
@@ -378,7 +378,7 @@ export default function PendingAuthorizationsManager({ supabase, triggerToast, s
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 gap: '6px',
-                                                boxShadow: '0 0 15px rgba(16, 185, 129, 0.3)',
+                                                boxShadow: '0 0 15px rgba(255, 255, 255, 0.14)',
                                                 transition: 'all 0.2s'
                                             }}
                                         >
