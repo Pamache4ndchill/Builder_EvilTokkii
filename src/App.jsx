@@ -4605,7 +4605,16 @@ function App() {
           alert("Error al eliminar noticia: " + error.message);
         }
       } else {
-        const { error } = await supabaseWeb.from('content_items').delete().eq('id', id);
+        const adminSecret = import.meta.env.VITE_CONTENT_ADMIN_SECRET || 'tk_admin_2026_x9Qp7mK4vR2nL8wZ';
+        let { error } = await supabaseWeb.rpc('admin_delete_content_item', {
+          p_secret: adminSecret,
+          p_id: id
+        });
+        // Fallback temporal si el RPC aún no se ha ejecutado en Supabase
+        if (error && (error.code === '42883' || error.code === 'PGRST202')) {
+          const fallback = await supabaseWeb.from('content_items').delete().eq('id', id);
+          error = fallback.error;
+        }
         if (!error) {
           setLibraryItems(prev => prev.filter(item => item.id !== id));
           invalidateLibraryCache();
@@ -4637,12 +4646,22 @@ function App() {
       fecha_fin: itemData.fecha_fin ? new Date(itemData.fecha_fin).toISOString() : null
     };
 
+    const adminSecret = import.meta.env.VITE_CONTENT_ADMIN_SECRET || 'tk_admin_2026_x9Qp7mK4vR2nL8wZ';
+
     if (editingItemId) {
       console.log(`Actualizando ${tipoItem} en Supabase en tiempo real...`);
-      const { error } = await supabaseWeb
-        .from('content_items')
-        .update(payload)
-        .eq('id', editingItemId);
+      let { error } = await supabaseWeb.rpc('admin_upsert_content_item', {
+        p_secret: adminSecret,
+        p_id: editingItemId,
+        p_payload: payload
+      });
+      if (error && (error.code === '42883' || error.code === 'PGRST202')) {
+        const fallback = await supabaseWeb
+          .from('content_items')
+          .update(payload)
+          .eq('id', editingItemId);
+        error = fallback.error;
+      }
 
       if (error) {
         console.error("Error actualizando en Supabase:", error);
@@ -4653,9 +4672,17 @@ function App() {
       triggerToast(`¡${tipoItem === 'evento' ? 'Evento' : 'Sorteo'} actualizado exitosamente!`, 'center');
     } else {
       console.log(`Guardando nuevo ${tipoItem} en Supabase...`);
-      const { error } = await supabaseWeb
-        .from('content_items')
-        .insert([payload]);
+      let { error } = await supabaseWeb.rpc('admin_upsert_content_item', {
+        p_secret: adminSecret,
+        p_id: null,
+        p_payload: payload
+      });
+      if (error && (error.code === '42883' || error.code === 'PGRST202')) {
+        const fallback = await supabaseWeb
+          .from('content_items')
+          .insert([payload]);
+        error = fallback.error;
+      }
 
       if (error) {
         console.error("Error insertando en Supabase:", error);
