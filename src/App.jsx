@@ -580,9 +580,9 @@ function App() {
   if (isRuletaSangrientaOverlay) {
     return <RuletaSangrientaOBSOverlay supabase={supabase} />;
   }
-  const [isAuthenticated, setIsAuthenticated] = useState(localStorage.getItem('builder_session') === 'true');
-  const [sessionEmail, setSessionEmail] = useState(localStorage.getItem('builder_email') || '');
-  const [sessionUsername, setSessionUsername] = useState(localStorage.getItem('builder_username') || '');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [sessionEmail, setSessionEmail] = useState('');
+  const [sessionUsername, setSessionUsername] = useState('');
     const [pendingUsersCount, setPendingUsersCount] = useState(0);
 
   // Monitor de solicitudes de usuarios pendientes
@@ -630,7 +630,11 @@ function App() {
   const [needsUsername, setNeedsUsername] = useState(false);
   const [newUsername, setNewUsername] = useState('');
   const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [authMode, setAuthMode] = useState('login'); // 'login' | 'register'
   const [loginError, setLoginError] = useState('');
+  const [loginInfo, setLoginInfo] = useState('');
   const [expandedDates, setExpandedDates] = useState({});
   const [toast, setToast] = useState({ show: false, message: '', type: 'bottom' });
   const [confirmModal, setConfirmModal] = useState({ show: false, message: '', onConfirm: null });
@@ -3937,121 +3941,199 @@ function App() {
     }
   }, [view]);
 
-  // Validar sesión y username al cargar
+  // Validar sesión REAL de Supabase Auth (JWT) y permisos en whitelist al cargar
   useEffect(() => {
-    const validateSession = async () => {
-      if (isAuthenticated && sessionEmail) {
-        const { data, error } = await supabase
-          .from('whitelist')
-          .select('*')
-          .eq('email', sessionEmail)
-          .maybeSingle();
-        
-        if (!error && data) {
-          if (!data.approved) {
-            handleLogout();
-            return;
-          }
-          if (!data.username) setNeedsUsername(true);
-          else setSessionUsername(data.username);
-          
-          // Asegurar permisos dobles activos para eviltokkii y pamache_
-          const cleanEmail = (sessionEmail || '').toLowerCase();
-          const cleanUser = (data.username || '').toLowerCase();
-          const isEviltokkiiOrPamache = cleanEmail.includes('eviltokkii') || 
-                                        cleanEmail === 'pamacheyt@gmail.com' || 
-                                        cleanUser === 'eviltokkii' || 
-                                        cleanUser === 'pamache_';
-
-          if (isEviltokkiiOrPamache) {
-            data.access_song_request = true;
-            data.access_song_request_queue = true;
-            if (supabase) {
-              supabase.from('whitelist').update({
-                access_song_request: true,
-                access_song_request_queue: true
-              }).eq('email', sessionEmail).then(() => {}).catch(() => {});
-            }
-          }
-
-          setSessionPermissions(data);
-          localStorage.setItem('builder_permissions', JSON.stringify(data));
+    const syncAuthSession = async (authSession) => {
+      if (!authSession?.user?.email) {
+        if (isAuthenticated) {
+          handleLogout();
         }
+        return;
+      }
+
+      const authEmail = authSession.user.email.trim().toLowerCase();
+      const { data, error } = await supabase
+        .from('whitelist')
+        .select('*')
+        .ilike('email', authEmail)
+        .maybeSingle();
+
+      if (error || !data || !data.approved) {
+        await supabase.auth.signOut();
+        handleLogout();
+        return;
+      }
+
+      localStorage.setItem('builder_email', data.email);
+      localStorage.setItem('builder_permissions', JSON.stringify(data));
+      setSessionEmail(data.email);
+      setSessionPermissions(data);
+
+      if (!data.username) {
+        setNeedsUsername(true);
+      } else {
+        localStorage.setItem('builder_session', 'true');
+        localStorage.setItem('builder_username', data.username);
+        setSessionUsername(data.username);
+        setNeedsUsername(false);
+        setIsAuthenticated(true);
       }
     };
+
+    const validateSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      await syncAuthSession(session);
+    };
+
     validateSession();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) {
+        setIsAuthenticated(false);
+      }
+    });
+
+    return () => {
+      authListener?.subscription?.unsubscribe();
+    };
   }, []);
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
     setLoginError('');
-    
+    setLoginInfo('');
+
     try {
       const emailClean = loginEmail.trim().toLowerCase();
-      const { data, error } = await supabase
-        .from('whitelist')
-        .select('*')
-        .eq('email', emailClean)
-        .maybeSingle();
-        
-      if (error) {
-        console.error("Database error during login:", error);
-        setLoginError('Ocurrió un error al verificar tu acceso.');
+      const passwordClean = loginPassword;
+
+      if (!emailClean || !passwordClean || passwordClean.length < 6) {
+        setLoginError('Ingresa un correo válido y una contraseña de al menos 6 caracteres.');
         setIsSubmitting(false);
         return;
       }
-      
-      // If user is NOT in the whitelist, register them as pending approval
-      if (!data) {
-        const { error: insertError } = await supabase
+
+      if (authMode === 'register') {
+        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+          email: emailClean,
+          password: passwordClean,
+        });
+
+        if (signUpError) {
+          if (signUpError.message?.toLowerCase().includes('already registered')) {
+            setLoginError('Este correo ya tiene contraseña creada. Cambia a "Iniciar Sesión".');
+          } else {
+            setLoginError(signUpError.message || 'No se pudo crear la cuenta.');
+          }
+          setIsSubmitting(false);
+          return;
+        }
+
+        // Si Supabase pide confirmar email antes de emitir sesión
+        if (!signUpData?.session) {
+          setLoginInfo('Cuenta creada. Revisa tu correo para confirmarla y luego inicia sesión.');
+          setAuthMode('login');
+          setIsSubmitting(false);
+          return;
+        }
+
+        // Verificar si ya estaba en whitelist (ej: equipo existente) o crear solicitud pendiente
+        const { data: wlRow } = await supabase
           .from('whitelist')
-          .insert([
-            {
-              email: emailClean,
-              approved: false,
-              access_news: false,
-              access_events: false,
-              access_giveaways: false,
-              access_participations: false,
-              access_twitch: false,
-              access_most_streamed: false,
-              access_scheduled_messages: false,
-              access_song_request: false,
-              access_song_request_queue: false,
-              access_commands: false,
-              access_reports: false,
-              access_minigames: false,
-              access_ruleta: false,
-              access_twitch_giveaway: false,
-              access_birthdays: false,
-              access_bot_credentials: false,
-              access_tts_voices: false
-            }
-          ]);
-          
-        if (insertError) {
-          console.error("Error creating whitelist request:", insertError);
-          setLoginError('No se pudo registrar tu solicitud de acceso.');
+          .select('*')
+          .ilike('email', emailClean)
+          .maybeSingle();
+
+        if (!wlRow) {
+          await supabase.from('whitelist').insert([{
+            email: emailClean,
+            approved: false,
+            access_news: false,
+            access_events: false,
+            access_giveaways: false,
+            access_participations: false,
+            access_twitch: false,
+            access_most_streamed: false,
+            access_scheduled_messages: false,
+            access_song_request: false,
+            access_song_request_queue: false,
+            access_commands: false,
+            access_reports: false,
+            access_minigames: false,
+            access_ruleta: false,
+            access_twitch_giveaway: false,
+            access_birthdays: false,
+            access_bot_credentials: false,
+            access_tts_voices: false
+          }]);
+          await supabase.auth.signOut();
+          setLoginInfo('Tu cuenta fue registrada. Espera a que el administrador apruebe tu acceso.');
+          setAuthMode('login');
+          setIsSubmitting(false);
+          return;
+        }
+
+        if (!wlRow.approved) {
+          await supabase.auth.signOut();
+          setLoginError('Tu cuenta está pendiente de aprobación por el administrador.');
+          setIsSubmitting(false);
+          return;
+        }
+
+        localStorage.setItem('builder_email', wlRow.email);
+        localStorage.setItem('builder_permissions', JSON.stringify(wlRow));
+        setSessionEmail(wlRow.email);
+        setSessionPermissions(wlRow);
+        if (!wlRow.username) {
+          setNeedsUsername(true);
         } else {
-          setLoginError('Tu correo ha sido registrado para aprobación. Por favor, espera a que el administrador apruebe tu acceso.');
+          localStorage.setItem('builder_session', 'true');
+          localStorage.setItem('builder_username', wlRow.username);
+          setSessionUsername(wlRow.username);
+          setIsAuthenticated(true);
         }
         setIsSubmitting(false);
         return;
       }
-      
-      // If they are in the whitelist but NOT approved
+
+      // MODO INICIAR SESIÓN (Email + Contraseña real en Supabase Auth)
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+        email: emailClean,
+        password: passwordClean,
+      });
+
+      if (authError || !authData?.session) {
+        setLoginError('Correo o contraseña incorrectos. Si es tu primera vez con contraseña, usa "Crear contraseña".');
+        setIsSubmitting(false);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('whitelist')
+        .select('*')
+        .ilike('email', emailClean)
+        .maybeSingle();
+
+      if (error || !data) {
+        await supabase.auth.signOut();
+        setLoginError('Tu correo no está autorizado en la lista del Builder.');
+        setIsSubmitting(false);
+        return;
+      }
+
       if (!data.approved) {
+        await supabase.auth.signOut();
         setLoginError('Tu cuenta está pendiente de aprobación por el administrador.');
         setIsSubmitting(false);
         return;
       }
-      
+
       localStorage.setItem('builder_email', data.email);
       localStorage.setItem('builder_permissions', JSON.stringify(data));
       setSessionEmail(data.email);
       setSessionPermissions(data);
-      
+
       if (!data.username) {
         setNeedsUsername(true);
       } else {
@@ -4094,15 +4176,20 @@ function App() {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await supabase.auth.signOut();
+    } catch {}
     localStorage.removeItem('builder_session');
     localStorage.removeItem('builder_email');
     localStorage.removeItem('builder_username');
     localStorage.removeItem('builder_permissions');
     setIsAuthenticated(false);
+    setNeedsUsername(false);
     setSessionEmail('');
     setSessionUsername('');
     setSessionPermissions('*');
+    setLoginPassword('');
     setView('home');
   };
 
@@ -4804,35 +4891,130 @@ function App() {
           ) : (
             <>
               <div className="login-logo">
-                <Lock size={32} />
+                <Lock size={26} />
               </div>
-              <h1 className="login-title">Builder Tokkii</h1>
-              <p className="login-subtitle">Ingresa tu correo autorizado para acceder al panel de control.</p>
-              
+              <h1 className="login-title">EvilTokkii Builder</h1>
+              <p className="login-subtitle">
+                {authMode === 'login'
+                  ? 'Inicia sesión con tu correo autorizado y contraseña.'
+                  : 'Crea tu contraseña personal (primera vez o solicitud de acceso).'}
+              </p>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', background: 'var(--bg-color)', padding: '4px', borderRadius: '10px', border: '1px solid var(--border-color)', marginBottom: '1.25rem' }}>
+                <button
+                  type="button"
+                  onClick={() => { setAuthMode('login'); setLoginError(''); setLoginInfo(''); }}
+                  style={{
+                    padding: '0.5rem 0.6rem',
+                    borderRadius: '7px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    background: authMode === 'login' ? 'var(--primary)' : 'transparent',
+                    color: authMode === 'login' ? '#ffffff' : 'var(--text-muted)',
+                    transition: 'var(--transition)'
+                  }}
+                >
+                  Iniciar Sesión
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setAuthMode('register'); setLoginError(''); setLoginInfo(''); }}
+                  style={{
+                    padding: '0.5rem 0.6rem',
+                    borderRadius: '7px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    background: authMode === 'register' ? 'var(--primary)' : 'transparent',
+                    color: authMode === 'register' ? '#ffffff' : 'var(--text-muted)',
+                    transition: 'var(--transition)'
+                  }}
+                >
+                  Crear Contraseña
+                </button>
+              </div>
+
               <form onSubmit={handleLogin}>
                 {loginError && (
                   <div className="error-message">
-                    <AlertCircle size={18} />
-                    {loginError}
+                    <AlertCircle size={16} style={{ flexShrink: 0 }} />
+                    <span>{loginError}</span>
                   </div>
                 )}
-                <div className="form-group">
-                  <input 
-                    type="email" 
-                    className="form-control" 
+                {loginInfo && (
+                  <div style={{
+                    background: 'var(--primary-soft)',
+                    color: '#e879a8',
+                    border: '1px solid var(--primary-border)',
+                    padding: '0.65rem 0.85rem',
+                    borderRadius: 'var(--radius-md)',
+                    fontSize: '0.84rem',
+                    marginBottom: '1.1rem',
+                    textAlign: 'left'
+                  }}>
+                    {loginInfo}
+                  </div>
+                )}
+                <div className="form-group" style={{ textAlign: 'left', marginBottom: '0.85rem' }}>
+                  <label className="form-label">Correo electrónico</label>
+                  <input
+                    type="email"
+                    className="form-control"
                     placeholder="correo@ejemplo.com"
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
-                    required 
-                    style={{ textAlign: 'center', marginBottom: '1rem' }}
+                    autoComplete="email"
+                    required
                   />
                 </div>
-                <button 
-                  type="submit" 
-                  className="btn-submit" 
+                <div className="form-group" style={{ textAlign: 'left', marginBottom: '1.25rem' }}>
+                  <label className="form-label">Contraseña</label>
+                  <div style={{ position: 'relative' }}>
+                    <input
+                      type={showLoginPassword ? 'text' : 'password'}
+                      className="form-control"
+                      placeholder="Mínimo 6 caracteres"
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
+                      minLength={6}
+                      required
+                      style={{ paddingRight: '2.5rem' }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowLoginPassword((prev) => !prev)}
+                      style={{
+                        position: 'absolute',
+                        right: '10px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        background: 'transparent',
+                        border: 'none',
+                        color: 'var(--text-muted)',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center'
+                      }}
+                      title={showLoginPassword ? 'Ocultar' : 'Mostrar'}
+                    >
+                      {showLoginPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  className="btn-submit"
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? 'Verificando...' : 'Entrar al Builder'}
+                  {isSubmitting
+                    ? 'Verificando...'
+                    : authMode === 'login'
+                    ? 'Entrar al Builder'
+                    : 'Registrar Contraseña'}
                 </button>
               </form>
             </>
