@@ -10,6 +10,7 @@ import SpotifySongRequestManager from './components/SpotifySongRequestManager';
 import BirthdaysManager from './components/BirthdaysManager';
 import ChatCommandsManager from './components/ChatCommandsManager';
 import RuletaSangrientaManager, { RuletaSangrientaOBSOverlay } from './components/RuletaSangrienta';
+import WelcomePopupManager from './components/WelcomePopupManager';
 import UserPermissionsManager from './components/UserPermissionsManager';
 import PendingAuthorizationsManager from './components/PendingAuthorizationsManager';
 
@@ -714,6 +715,8 @@ function App() {
           return sessionPermissions.access_ruleta_sangrienta !== undefined ? !!sessionPermissions.access_ruleta_sangrienta : true;
         case 'tierlists':
           return sessionPermissions.access_tierlists !== undefined ? !!sessionPermissions.access_tierlists : true;
+        case 'welcome_popup':
+          return sessionPermissions.access_welcome_popup !== undefined ? !!sessionPermissions.access_welcome_popup : !!(isBroadcasterOrPamache || sessionPermissions.access_events || sessionPermissions.access_giveaways || sessionPermissions.access_most_streamed);
         case 'admin':
           return isBroadcasterOrPamache || !!(
             sessionPermissions.access_participations ||
@@ -4269,7 +4272,7 @@ function App() {
       const redemptions = redemptionsRes.status === 'fulfilled' ? redemptionsRes.value?.data : null;
       
       if (news) setSavedNews(news);
-      if (content) setLibraryItems(content);
+      if (content) setLibraryItems(content.filter(item => item.tipo !== 'welcome_popup'));
       if (redemptions) {
         const localStatus = getLocalStatusMap();
         const mergedRedemptions = redemptions.map(r => ({
@@ -5883,6 +5886,7 @@ function App() {
                     view_minijuegos: 'Minijuegos',
                     view_tierlists: 'Contenido Tierlists',
                     view_ruleta_sangrienta: 'Ruleta Sangrienta',
+                    view_welcome_popup: 'Emergente inicial',
                     view_ruleta: 'Ruleta de Sorteos',
                     view_twitch_giveaway: 'Sorteo en Vivo (Chat)',
                     view_twitch: 'Inscripciones por Canje',
@@ -6087,6 +6091,19 @@ function App() {
                   <div className="dashboard-card-info">
                     <h3>Ruleta Sangrienta</h3>
                     <p>Doble ruleta temática con overlay transparente 1920×1080 para OBS.</p>
+                  </div>
+                </div>
+
+                <div
+                  className={`dashboard-card ${!hasAccess('welcome_popup') ? 'restricted' : ''}`}
+                  onClick={() => restrictedNavigate('view_welcome_popup', 'welcome_popup')}
+                >
+                  <div className="icon-bg">
+                    <Sparkles size={20} />
+                  </div>
+                  <div className="dashboard-card-info">
+                    <h3>Emergente inicial</h3>
+                    <p>Personaliza y activa/desactiva el saludo inicial de la Web y el Visor.</p>
                   </div>
                 </div>
               </div>
@@ -8384,6 +8401,15 @@ function App() {
           </div>
         ) : view === 'view_ruleta_sangrienta' ? (
           <RuletaSangrientaManager onBack={() => setView('home')} supabase={supabase} />
+        ) : view === 'view_welcome_popup' ? (
+          <div className="builder-view" style={{ maxWidth: '1320px', width: '95%', margin: '0 auto' }}>
+            <div className="builder-header animate-slide-down" style={{ width: '100%', justifyContent: 'flex-start', position: 'relative', minHeight: '40px', marginBottom: '1.25rem' }}>
+              <button className="btn-back" onClick={() => setView('home')}>
+                <ChevronLeft size={18} /> Volver
+              </button>
+            </div>
+            <WelcomePopupManager supabaseWeb={supabaseWeb} triggerToast={triggerToast} />
+          </div>
         ) : view === 'view_commands' ? (
           <div className="builder-view" style={{ maxWidth: '1400px', width: '95%', margin: '0 auto' }}>
             <div className="builder-header animate-slide-down" style={{ width: '100%', justifyContent: 'flex-start', position: 'relative', minHeight: '40px', marginBottom: '1.5rem' }}>
