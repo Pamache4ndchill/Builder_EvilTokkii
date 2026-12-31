@@ -4,7 +4,6 @@ import { createClient } from '@supabase/supabase-js';
 import { deliverPackForRedemption, getLocalStatusMap, setLocalClaimStatus, setLocalClaimMeta, getClaimMultiplierMeta } from './services/tcgBridgeService';
 import Ruleta, { RuletaSidebar, RuletaWheel } from './components/Ruleta';
 import TwitchGiveaway, { TwitchGiveawaySidebar, TwitchGiveawayMain } from './components/TwitchGiveaway';
-import TierlistsManager from './components/TierlistsManager';
 import ScheduledMessagesManager from './components/ScheduledMessagesManager';
 import SpotifySongRequestManager from './components/SpotifySongRequestManager';
 import BirthdaysManager from './components/BirthdaysManager';
@@ -567,16 +566,6 @@ const AdvancedImagePreview = ({ imageUrl }) => {
 };
 
 function App() {
-  const isPointsWheelOverlay = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('overlay') === 'points_wheel';
-  if (isPointsWheelOverlay) {
-    return <PointsWheelOBSOverlay supabase={supabase} />;
-  }
-
-  const isTTSAudioOverlay = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('overlay') === 'tts_audio';
-  if (isTTSAudioOverlay) {
-    return <TTSAudioOBSOverlay supabase={supabase} />;
-  }
-
   const isRuletaSangrientaOverlay = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('overlay') === 'ruleta_sangrienta';
   if (isRuletaSangrientaOverlay) {
     return <RuletaSangrientaOBSOverlay supabase={supabase} />;
@@ -707,14 +696,8 @@ function App() {
           return sessionPermissions.access_bot_credentials !== undefined ? !!sessionPermissions.access_bot_credentials : (sessionPermissions.access_twitch || sessionPermissions.access_scheduled_messages || true);
         case 'birthdays':
           return sessionPermissions.access_birthdays !== undefined ? !!sessionPermissions.access_birthdays : (sessionPermissions.access_twitch || sessionPermissions.access_scheduled_messages || true);
-        case 'tts_voices':
-          return sessionPermissions.access_tts_voices !== undefined ? !!sessionPermissions.access_tts_voices : (sessionPermissions.access_twitch || true);
-        case 'points_wheel':
-          return sessionPermissions.access_points_wheel !== undefined ? !!sessionPermissions.access_points_wheel : (sessionPermissions.access_twitch || sessionPermissions.access_ruleta || true);
         case 'ruleta_sangrienta':
           return sessionPermissions.access_ruleta_sangrienta !== undefined ? !!sessionPermissions.access_ruleta_sangrienta : true;
-        case 'tierlists':
-          return sessionPermissions.access_tierlists !== undefined ? !!sessionPermissions.access_tierlists : true;
         case 'welcome_popup':
           return sessionPermissions.access_welcome_popup !== undefined ? !!sessionPermissions.access_welcome_popup : !!(isBroadcasterOrPamache || sessionPermissions.access_events || sessionPermissions.access_giveaways || sessionPermissions.access_most_streamed);
         case 'admin':
@@ -727,8 +710,7 @@ function App() {
             sessionPermissions.access_song_request_queue ||
             sessionPermissions.access_commands ||
             sessionPermissions.access_reports ||
-            sessionPermissions.access_minigames ||
-            sessionPermissions.access_tierlists
+            sessionPermissions.access_minigames
           );
         default:
           return false;
@@ -1855,25 +1837,15 @@ function App() {
   };
   
   // Token del Broadcaster (eviltokkii) EXCLUSIVO para EventSub / Canjes, Bits y Subs (sin permisos de chat)
-  const DEFAULT_TWITCH_TOKEN = '8gfaz3ijec9mi6gpqvocthhr30gmp2';
-  // Token de la cuenta Bot (EmiliaMaria_exe) para leer y enviar mensajes en el chat IRC
-  const DEFAULT_BOT_TOKEN = 'eqwqvqkwf6onasha2qzupnzxlardxd';
-  const STREAMER_ONLY_TOKENS = [
-    DEFAULT_TWITCH_TOKEN,
-    'szvw0cs042vhhkl3payr6upao6rvsx',
-    'x26zleknqyzh2vkbk1slzok3eq2fid',
-    'mktgmpojizkoqyzcvaz90m287hjlui'
-  ];
+  // Tokens sin valores hardcodeados en el repositorio: se configuran desde la interfaz del Builder (localStorage / app_settings).
+  const DEFAULT_TWITCH_TOKEN = '';
+  const DEFAULT_BOT_TOKEN = '';
+  const STREAMER_ONLY_TOKENS = [];
 
   const [botOauth, setBotOauth] = useState(() => {
     const saved = localStorage.getItem('twitch_bot_oauth') || '';
     const clean = saved.replace(/^oauth:/i, '').trim();
-    // Si está vacío o tiene guardado accidentalmente un token del broadcaster (eviltokkii), usar el token de EmiliaMaria_exe
-    if (!clean || STREAMER_ONLY_TOKENS.includes(clean)) {
-      localStorage.setItem('twitch_bot_oauth', `oauth:${DEFAULT_BOT_TOKEN}`);
-      return `oauth:${DEFAULT_BOT_TOKEN}`;
-    }
-    return saved;
+    return clean ? saved : '';
   });
   const [botUsername, setBotUsername] = useState(() => {
     localStorage.setItem('twitch_bot_username', 'EmiliaMaria_exe');
@@ -2040,33 +2012,23 @@ function App() {
       return;
     }
 
-    let activeOauth = (localStorage.getItem('twitch_bot_oauth') || botOauthRef.current || botOauth || `oauth:${DEFAULT_BOT_TOKEN}`).trim();
+    let activeOauth = (localStorage.getItem('twitch_bot_oauth') || botOauthRef.current || botOauth || '').trim();
     let activeUsername = (localStorage.getItem('twitch_bot_username') || botUsernameRef.current || botUsername || 'EmiliaMaria_exe').trim();
     const activeChannel = (localStorage.getItem('twitch_bot_channel') || botChannelRef.current || botChannel || 'eviltokkii').toLowerCase().replace(/^#/, '').trim();
 
-    if (!activeOauth || !activeUsername || !activeChannel) {
+    if (!activeOauth || !activeOauth.replace(/^oauth:/i, '').trim() || !activeUsername || !activeChannel) {
       return;
     }
 
     // Blindaje dinámico: validar con Twitch API que el token del bot NO pertenezca al canal de la streamer (eviltokkii)
     const rawCandidate = activeOauth.replace(/^oauth:/i, '').trim();
-    if (STREAMER_ONLY_TOKENS.includes(rawCandidate)) {
-      activeOauth = `oauth:${DEFAULT_BOT_TOKEN}`;
-      activeUsername = 'EmiliaMaria_exe';
-      localStorage.setItem('twitch_bot_oauth', activeOauth);
-      localStorage.setItem('twitch_bot_username', activeUsername);
-    } else {
-      try {
-        const tokenInfo = await getTwitchTokenInfo(rawCandidate);
-        if (tokenInfo && tokenInfo.login && tokenInfo.login.toLowerCase() === activeChannel) {
-          addBotLog(`🛡️ Bloqueado token de la streamer (@${tokenInfo.login}) en chat IRC. Usando automáticamente @EmiliaMaria_exe.`);
-          activeOauth = `oauth:${DEFAULT_BOT_TOKEN}`;
-          activeUsername = 'EmiliaMaria_exe';
-          localStorage.setItem('twitch_bot_oauth', activeOauth);
-          localStorage.setItem('twitch_bot_username', activeUsername);
-        }
-      } catch (e) {}
-    }
+    try {
+      const tokenInfo = await getTwitchTokenInfo(rawCandidate);
+      if (tokenInfo && tokenInfo.login && tokenInfo.login.toLowerCase() === activeChannel) {
+        addBotLog(`🛡️ Bloqueado token de la streamer (@${tokenInfo.login}) en chat IRC. Configura el token de @EmiliaMaria_exe en Credenciales del Bot.`);
+        return;
+      }
+    } catch (e) {}
 
     // Sincronizar refs y estado con lo último guardado
     if (activeOauth !== botOauth) setBotOauth(activeOauth);
@@ -2408,23 +2370,12 @@ function App() {
 
   // Detector de Canjes de Puntos de Canal en Tiempo Real (Twitch EventSub WebSocket)
   const connectTwitchEventSub = async () => {
-    let broadcasterToken = (
+    const broadcasterToken = (
       localStorage.getItem('twitch_broadcaster_oauth') ||
       botOauthRef.current ||
       localStorage.getItem('twitch_bot_oauth') ||
-      DEFAULT_TWITCH_TOKEN
+      ''
     ).replace(/^oauth:/i, '').trim();
-
-    const oldTokensList = [
-      'eqwqvqkwf6onasha2qzupnzxlardxd',
-      'szvw0cs042vhhkl3payr6upao6rvsx',
-      'x26zleknqyzh2vkbk1slzok3eq2fid',
-      'mktgmpojizkoqyzcvaz90m287hjlui'
-    ];
-    if (!broadcasterToken || oldTokensList.includes(broadcasterToken)) {
-      broadcasterToken = DEFAULT_TWITCH_TOKEN;
-      localStorage.setItem('twitch_broadcaster_oauth', `oauth:${DEFAULT_TWITCH_TOKEN}`);
-    }
 
     if (!broadcasterToken) {
       setEventSubStatus('missing_scope');
@@ -3734,18 +3685,7 @@ function App() {
   const [showBroadcasterToken, setShowBroadcasterToken] = useState(false);
   const [broadcasterTokenInput, setBroadcasterTokenInput] = useState(() => {
     const saved = localStorage.getItem('twitch_broadcaster_oauth') || '';
-    const clean = saved.replace(/^oauth:/i, '').trim();
-    const revokedOrBotTokens = [
-      'eqwqvqkwf6onasha2qzupnzxlardxd',
-      'szvw0cs042vhhkl3payr6upao6rvsx',
-      'x26zleknqyzh2vkbk1slzok3eq2fid',
-      'mktgmpojizkoqyzcvaz90m287hjlui'
-    ];
-    if (!clean || revokedOrBotTokens.includes(clean)) {
-      localStorage.setItem('twitch_broadcaster_oauth', `oauth:${DEFAULT_TWITCH_TOKEN}`);
-      return DEFAULT_TWITCH_TOKEN;
-    }
-    return clean;
+    return saved.replace(/^oauth:/i, '').trim();
   });
   const [isTestingToken, setIsTestingToken] = useState(false);
   const [broadcasterTokenValidation, setBroadcasterTokenValidation] = useState(null);
@@ -3929,7 +3869,7 @@ function App() {
     }
     const broadcasterToken = (localStorage.getItem('twitch_broadcaster_oauth') || '').replace(/^oauth:/i, '').trim();
     const botToken = (localStorage.getItem('twitch_bot_oauth') || '').replace(/^oauth:/i, '').trim();
-    if (broadcasterToken || botToken || DEFAULT_TWITCH_TOKEN) {
+    if (broadcasterToken || botToken) {
       connectTwitchEventSub();
     }
   }, []);
@@ -4067,8 +4007,7 @@ function App() {
             access_ruleta: false,
             access_twitch_giveaway: false,
             access_birthdays: false,
-            access_bot_credentials: false,
-            access_tts_voices: false
+            access_bot_credentials: false
           }]);
           await supabase.auth.signOut();
           setLoginInfo('Tu cuenta fue registrada. Espera a que el administrador apruebe tu acceso.');
@@ -5884,7 +5823,6 @@ function App() {
                     view_participations: 'Gestionar Participaciones',
                     view_most_streamed: 'Lo más Streameable',
                     view_minijuegos: 'Minijuegos',
-                    view_tierlists: 'Contenido Tierlists',
                     view_ruleta_sangrienta: 'Ruleta Sangrienta',
                     view_welcome_popup: 'Emergente inicial',
                     view_ruleta: 'Ruleta de Sorteos',
@@ -6065,19 +6003,6 @@ function App() {
                   <div className="dashboard-card-info">
                     <h3>Minijuegos</h3>
                     <p>Visualiza y edita el banco de preguntas, perks y palabras.</p>
-                  </div>
-                </div>
-
-                <div
-                  className={`dashboard-card ${!hasAccess('tierlists') ? 'restricted' : ''}`}
-                  onClick={() => restrictedNavigate('view_tierlists', 'tierlists')}
-                >
-                  <div className="icon-bg">
-                    <Layers size={20} />
-                  </div>
-                  <div className="dashboard-card-info">
-                    <h3>Contenido Tierlists</h3>
-                    <p>Añade y actualiza personajes e imágenes en las 4 Tierlists.</p>
                   </div>
                 </div>
 
@@ -6514,7 +6439,7 @@ function App() {
                   type="button"
                   className="btn-add"
                   onClick={() => {
-                    const current = localStorage.getItem('twitch_broadcaster_oauth') || `oauth:${DEFAULT_TWITCH_TOKEN}`;
+                    const current = localStorage.getItem('twitch_broadcaster_oauth') || '';
                     setBroadcasterTokenInput(current);
                     validateBroadcasterToken(current);
                     setTwitchViewTab('credenciales');
@@ -6593,7 +6518,7 @@ function App() {
               <button
                 type="button"
                 onClick={() => {
-                  const current = localStorage.getItem('twitch_broadcaster_oauth') || `oauth:${DEFAULT_TWITCH_TOKEN}`;
+                  const current = localStorage.getItem('twitch_broadcaster_oauth') || '';
                   setBroadcasterTokenInput(current);
                   validateBroadcasterToken(current);
                   setTwitchViewTab('credenciales');
@@ -6632,7 +6557,7 @@ function App() {
                 <button
                   type="button"
                   onClick={() => {
-                    const current = localStorage.getItem('twitch_broadcaster_oauth') || `oauth:${DEFAULT_TWITCH_TOKEN}`;
+                    const current = localStorage.getItem('twitch_broadcaster_oauth') || '';
                     setBroadcasterTokenInput(current);
                     validateBroadcasterToken(current);
                     setTwitchViewTab('credenciales');
@@ -9124,15 +9049,6 @@ function App() {
               sessionUsername={sessionUsername}
               sessionEmail={sessionEmail}
             />
-          </div>
-        ) : view === 'view_tierlists' ? (
-          <div className="builder-view" style={{ maxWidth: '100%', margin: 0, padding: '1.5rem 2rem' }}>
-            <div className="builder-header animate-slide-down" style={{ width: '100%', justifyContent: 'flex-start', position: 'relative', minHeight: '40px', marginBottom: '1.5rem' }}>
-              <button className="btn-back" onClick={() => setView('home')}>
-                <ChevronLeft size={18} /> Volver
-              </button>
-            </div>
-            <TierlistsManager supabase={supabase} triggerToast={triggerToast} />
           </div>
         ) : null}
       </main>

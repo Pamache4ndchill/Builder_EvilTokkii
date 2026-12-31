@@ -16,7 +16,6 @@ const PERMISSION_COLUMNS = [
     { key: 'access_participations', label: 'Gestionar Participaciones', desc: 'Revisar inscritos a eventos y sorteos', color: '#d9468f' },
     { key: 'access_most_streamed', label: 'Lo más Streameable', desc: 'Juegos destacados web', color: '#d9468f' },
     { key: 'access_minigames', label: 'Minijuegos', desc: 'Banco de preguntas y dinámicas', color: '#d9468f' },
-    { key: 'access_tierlists', label: 'Contenido Tierlists', desc: 'Edición de personajes de tierlists', color: '#d9468f' },
     { key: 'access_ruleta_sangrienta', label: 'Ruleta Sangrienta', desc: 'Doble ruleta temática con overlay OBS', color: '#e879a8' },
     // 3. Herramientas Twitch (Celeste)
     { key: 'access_ruleta', label: 'Ruleta de Sorteos', desc: 'Ruleta animada en directo', color: '#e879a8' },
@@ -163,7 +162,6 @@ export default function UserPermissionsManager({ supabase, triggerToast, session
                 access_participations: false,
                 access_most_streamed: false,
                 access_minigames: false,
-                access_tierlists: false,
                 access_ruleta_sangrienta: false,
                 access_ruleta: false,
                 access_twitch_giveaway: false,

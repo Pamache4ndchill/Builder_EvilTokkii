@@ -25,3 +25,4 @@ dist-ssr
 .env
 
 supabase/.temp/
+tokens_twitch_respaldo*.txt

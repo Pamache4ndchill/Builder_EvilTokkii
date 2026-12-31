@@ -24,13 +24,9 @@ const TWITCH_COLORS = [
 
 const DEFAULT_CHANNEL = 'eviltokkii';
 const DEFAULT_USERNAME = 'EmiliaMaria_exe';
-const DEFAULT_BOT_OAUTH = 'oauth:eqwqvqkwf6onasha2qzupnzxlardxd';
-const STREAMER_ONLY_TOKENS = [
-    '8gfaz3ijec9mi6gpqvocthhr30gmp2',
-    'szvw0cs042vhhkl3payr6upao6rvsx',
-    'x26zleknqyzh2vkbk1slzok3eq2fid',
-    'mktgmpojizkoqyzcvaz90m287hjlui'
-];
+// Sin tokens hardcodeados en el repositorio: se leen desde localStorage / app_settings.
+const DEFAULT_BOT_OAUTH = '';
+const STREAMER_ONLY_TOKENS = [];
 
 export default function BotCredentialsManager({ 
     supabase, 
@@ -51,11 +47,7 @@ export default function BotCredentialsManager({
     const [botOauth, setBotOauth] = useState(() => {
         const saved = localStorage.getItem('twitch_bot_oauth') || '';
         const clean = saved.replace(/^oauth:/i, '').trim();
-        if (!clean || STREAMER_ONLY_TOKENS.includes(clean)) {
-            localStorage.setItem('twitch_bot_oauth', DEFAULT_BOT_OAUTH);
-            return DEFAULT_BOT_OAUTH;
-        }
-        return saved;
+        return clean ? saved : '';
     });
     const [showPassword, setShowPassword] = useState(false);
     const [testMessage, setTestMessage] = useState('¡Hola chat! Soy EmiliaMaria_exe y estoy lista para acompañar el stream 🤖💜');

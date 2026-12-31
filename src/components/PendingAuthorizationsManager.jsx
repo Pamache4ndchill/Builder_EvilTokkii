@@ -72,7 +72,6 @@ export default function PendingAuthorizationsManager({ supabase, triggerToast, s
                     access_ruleta: true,
                     access_twitch_giveaway: true,
                     access_birthdays: true,
-                    access_tierlists: true,
                     access_most_streamed: true
                 })
                 .eq('email', userObj.email);
