@@ -3,19 +3,21 @@ import { Sparkles, Save, RotateCcw, Eye, Globe, Layers, X, Loader2, Image as Ima
 
 const POPUP_SLUG = 'emergente-inicial';
 const POPUP_TIPO = 'welcome_popup';
+const SUMMER_PRESET_VERSION = 'tokkithon-verano-2027';
 
 const DEFAULT_FORM = {
   enabled: true,
   showWeb: true,
   showVisor: true,
-  badge: '🎄✨ ESPECIAL DE FIN DE AÑO',
-  title: '¡Felices Fiestas y Próspero Año Nuevo!',
-  subtitle: 'Un abrazo gigante para toda la comunidad EvilTokkii',
+  badge: '☀️🌴 TOKKITHON DE VERANO',
+  title: 'Tokkithon de Verano',
+  subtitle: '',
   message:
-    'Esperamos de corazón que hayan pasado unas navidades llenas de paz, risas y buenos momentos junto a sus seres queridos.\n\nGracias por acompañarnos en cada stream, cada partida, cada locura del chat y por hacer de esta comunidad un lugar tan especial durante todo el año.\n\nQue este nuevo año que comienza llegue cargado de salud, alegría, metas cumplidas y muchísimas noches inolvidables juntos. ¡Brindemos por todo lo que viene!',
-  signature: 'Con muchísimo cariño, EvilTokkii y todo el equipo 🎆',
-  buttonText: '¡Feliz Año Nuevo! ✨',
-  imageUrl: '',
+    'No te pierdas el evento TOKKITHON DE VERANO disponible en los directos de Twitch.',
+  signature: '',
+  buttonText: 'Ir al canal de Twitch',
+  buttonUrl: 'https://www.twitch.tv/eviltokkii',
+  imageUrl: 'https://eviltokkii.online/Tokkiton_Enero.png',
 };
 
 const parsePopupRow = (row) => {
@@ -34,6 +36,7 @@ const parsePopupRow = (row) => {
     message: typeof row.detalles === 'string' ? row.detalles : DEFAULT_FORM.message,
     signature: typeof row.fecha === 'string' ? row.fecha : DEFAULT_FORM.signature,
     buttonText: typeof row.premios === 'string' ? row.premios : DEFAULT_FORM.buttonText,
+    buttonUrl: typeof meta.buttonUrl === 'string' ? meta.buttonUrl : DEFAULT_FORM.buttonUrl,
     imageUrl: typeof row.imagen === 'string' ? row.imagen : '',
   };
 };
@@ -100,6 +103,8 @@ export default function WelcomePopupManager({ supabaseWeb, triggerToast }) {
         showWeb: !!nextForm.showWeb,
         showVisor: !!nextForm.showVisor,
         badge: (nextForm.badge || '').trim(),
+        buttonUrl: (nextForm.buttonUrl || '').trim(),
+        presetVersion: SUMMER_PRESET_VERSION,
       },
       requiere_participacion: false,
       fecha_fin: null,
@@ -400,9 +405,8 @@ export default function WelcomePopupManager({ supabaseWeb, triggerToast }) {
               maxLength={220}
               value={form.title}
               onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
-              placeholder="Ej: ¡Felices Fiestas y Próspero Año Nuevo!"
+              placeholder="Ej: Tokkithon de Verano"
               style={inputStyle}
-              required
             />
           </div>
 
@@ -433,28 +437,39 @@ export default function WelcomePopupManager({ supabaseWeb, triggerToast }) {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
-              <label style={labelStyle}>Firma / cierre</label>
-              <input
-                type="text"
-                maxLength={180}
-                value={form.signature}
-                onChange={(e) => setForm((p) => ({ ...p, signature: e.target.value }))}
-                placeholder="Con cariño, EvilTokkii 🎆"
-                style={inputStyle}
-              />
-            </div>
-
-            <div>
               <label style={labelStyle}>Texto del botón</label>
               <input
                 type="text"
                 maxLength={80}
                 value={form.buttonText}
                 onChange={(e) => setForm((p) => ({ ...p, buttonText: e.target.value }))}
-                placeholder="¡Feliz Año Nuevo! ✨"
+                placeholder="Ir al canal de Twitch"
                 style={inputStyle}
               />
             </div>
+
+            <div>
+              <label style={labelStyle}>Enlace del botón (opcional)</label>
+              <input
+                type="url"
+                value={form.buttonUrl}
+                onChange={(e) => setForm((p) => ({ ...p, buttonUrl: e.target.value }))}
+                placeholder="https://www.twitch.tv/eviltokkii"
+                style={inputStyle}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label style={labelStyle}>Firma / cierre (opcional)</label>
+            <input
+              type="text"
+              maxLength={180}
+              value={form.signature}
+              onChange={(e) => setForm((p) => ({ ...p, signature: e.target.value }))}
+              placeholder="Opcional"
+              style={inputStyle}
+            />
           </div>
 
           <div>
